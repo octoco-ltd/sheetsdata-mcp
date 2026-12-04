@@ -42,7 +42,7 @@
     "node": ">=20.18.1"
   },
   "dependencies": {
-    "mcp-remote": "0.17.1"
+    "mcp-remote": "0.17.4"
   },
   "devDependencies": {
     "@anthropic-ai/mcpb": "2.1.2"
