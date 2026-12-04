@@ -14,17 +14,18 @@ Each release's section becomes its GitHub Release notes (see
 **OAuth users sign in once more after updating.** mcp-remote 0.17
 keeps its client registration and tokens in a new folder
 (`~/.mcp-auth/mcp-remote-v1/`, where 0.1.38 used
-`~/.mcp-auth/mcp-remote-0.1.38/`) and does not read the old one, so
+`~/.mcp-auth/mcp-remote-0.1.37/`) and does not read the old one, so
 the first start after the update opens the browser sign-in again.
 API-key users are not affected.
 
 ### Changed
 
 - **mcp-remote 0.17.4** (from 0.1.38) runs in `npx @sheetsdata/mcp`
-  and the Claude Desktop bundle. After the handshake it sends the
-  negotiated `MCP-Protocol-Version` header on every request, as
-  Streamable HTTP has required since protocol 2025-06-18. It still
-  forwards the client's own `initialize`. Its
+  and the Claude Desktop bundle. It fixes a missing header: 0.1.38
+  never sent `MCP-Protocol-Version` on the requests it forwarded,
+  and 0.17.4 sends the negotiated version on every request after the
+  handshake, as Streamable HTTP has required since protocol
+  2025-06-18. It still forwards the client's own `initialize`. Its
   `--protocol auto` mode for 2026-07-28 servers stays off: the hosted
   server speaks 2025-11-25 and answers that mode's probe with 401,
   which would send every start without a cached token to a browser
@@ -46,10 +47,8 @@ API-key users are not affected.
 - **Proxy fixes from mcp-remote 0.17.2 to 0.17.4.** A request whose
   response stream ends without an answer now gets an error back
   instead of waiting forever. When the authorization server refuses a
-  token refresh with an error the proxy cannot recover from, it starts
-  a new sign-in instead of exiting. (These releases also close a
-  request's response stream when the client cancels it, but only in
-  the 2026-07-28 mode, which stays off here.)
+  token refresh with an error that used to stop the proxy, it now
+  starts a new sign-in instead.
 - **Bundle dependencies with published advisories.** The 1.4.0 Claude
   Desktop bundle locked undici 7.29.1, body-parser 1.20.8 and qs
   6.16.0, which `npm audit` reports advisories against (eight for
