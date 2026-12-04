@@ -15,8 +15,8 @@ Each release's section becomes its GitHub Release notes (see
 keeps its client registration and tokens in a new folder
 (`~/.mcp-auth/mcp-remote-v1/`, where 0.1.38 used
 `~/.mcp-auth/mcp-remote-0.1.37/`) and does not read the old one, so
-the first start after the update opens the browser sign-in again.
-API-key users are not affected.
+the first tool call that needs your account after the update opens the
+browser sign-in again. API-key users are not affected.
 
 ### Changed
 
