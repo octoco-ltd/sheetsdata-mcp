@@ -5,8 +5,11 @@
  *
  * Usage:
  *   npx -y @sheetsdata/mcp                    # OAuth (browser login)
- *   npx -y @sheetsdata/mcp --api-key <key>    # API key
  *   SHEETSDATA_API_KEY=<key> npx -y @sheetsdata/mcp
+ *
+ * `--api-key <key>` still works but is deprecated: this process lives
+ * for the whole session, so the key would sit in its argv (visible in
+ * the process list) and in shell history.
  *
  * When no API key is provided, mcp-remote handles OAuth automatically —
  * it opens a browser tab for you to authorize, then caches the token.
@@ -143,10 +146,16 @@ function main() {
   const flagKey = keyIdx === -1 ? "" : (process.argv[keyIdx + 1] ?? "").trim();
   const apiKey = flagKey || (process.env.SHEETSDATA_API_KEY ?? "").trim();
 
+  if (flagKey) {
+    console.error(
+      "--api-key is deprecated: the key stays visible in the process list and your shell history.\n" +
+        "Set SHEETSDATA_API_KEY instead.\n"
+    );
+  }
   if (!apiKey) {
     console.error(
       "No API key set — will use OAuth (a browser tab will open to authorize).\n" +
-        "To use an API key instead, set SHEETSDATA_API_KEY or pass --api-key <key>\n"
+        "To use an API key instead, set SHEETSDATA_API_KEY.\n"
     );
   }
 

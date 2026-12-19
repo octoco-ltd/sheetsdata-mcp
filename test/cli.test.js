@@ -225,6 +225,11 @@ process.exitCode = Number(process.env.FAKE_MCP_REMOTE_EXIT_CODE ?? 0);
     assert.deepEqual(launched.args, ["https://mcp.sheetsdata.com/mcp", "--header", "Authorization:${SHEETSDATA_AUTH_HEADER}"]);
   });
 
+  test("--api-key warns that it is deprecated; SHEETSDATA_API_KEY does not", () => {
+    assert.match(runCli(["--api-key", "from-flag"]).stderr, /--api-key is deprecated.*\n.*SHEETSDATA_API_KEY/);
+    assert.doesNotMatch(runCli([], { SHEETSDATA_API_KEY: "from-env" }).stderr, /deprecated/);
+  });
+
   test("SHEETSDATA_API_KEY is used when --api-key is absent", () => {
     const { launched } = runCli([], { SHEETSDATA_API_KEY: "from-env" });
     assert.equal(launched.authHeader, "Bearer from-env");

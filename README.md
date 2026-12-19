@@ -618,7 +618,7 @@ The `@sheetsdata/mcp` package (Node.js 20.18.1 or later) proxies stdio to the ho
 }
 ```
 
-From a shell: `SHEETSDATA_API_KEY=YOUR_API_KEY npx -y @sheetsdata/mcp`, or `npx -y @sheetsdata/mcp --api-key YOUR_API_KEY`.
+From a shell: `SHEETSDATA_API_KEY=YOUR_API_KEY npx -y @sheetsdata/mcp`.
 
 ### Your own code
 
