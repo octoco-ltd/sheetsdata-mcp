@@ -38,7 +38,7 @@ git switch -c release/vX.Y.Z origin/main
 npm ci
 
 # Every version field moves together (package.json and its lockfile,
-# manifest.json, server.json, mcp.json, bundle/package.json and its
+# manifest.json, server.json, .plugin/plugin.json, bundle/package.json and its
 # lockfile). Don't edit them by hand or with sed: the lockfiles also
 # hold dependency versions.
 npm run set-version -- X.Y.Z

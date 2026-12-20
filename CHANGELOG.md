@@ -11,6 +11,16 @@ Each release's section becomes its GitHub Release notes (see
 
 ## [Unreleased]
 
+### Fixed
+
+- **`mcp.json`** is now an Agent Plugins (Open Plugins) MCP file: one
+  `mcpServers` entry for the remote server. It held our own tool, prompt
+  and resource lists, which Cursor's plugin directory (now Grok Build's)
+  read as 12 servers, including ones named "transport" and
+  "authentication". The plugin's name and version are in the new
+  `.plugin/plugin.json`; the tool, prompt and resource lists remain in
+  `manifest.json`, the server card and the README.
+
 ## [1.6.0] - 2026-12-20
 
 ### Changed
