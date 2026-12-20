@@ -11,7 +11,7 @@
  * (`initialize`, then `tools/list`, `prompts/list` and
  * `resources/list`; no tool is called) and reports tool names that
  * differ from manifest.json's, prompt and resource names that differ
- * from mcp.json's, and prices that differ from the README's Tools
+ * from the server card's (.well-known/mcp/server-card.json), and prices that differ from the README's Tools
  * table. Descriptions are not compared: the listings paraphrase them.
  *
  * test/listings.test.js keeps the repo's listings consistent with each
@@ -53,12 +53,12 @@ export function readmePrices(readme) {
 
 export function readRepoListings(root = REPO_ROOT) {
   const readJson = (file) => JSON.parse(readFileSync(join(root, file), "utf8"));
-  const mcp = readJson("mcp.json");
+  const card = readJson(".well-known/mcp/server-card.json");
   return {
     tools: readJson("manifest.json").tools.map((t) => t.name),
     prices: readmePrices(readFileSync(join(root, "README.md"), "utf8")),
-    prompts: mcp.prompts.map((p) => p.name),
-    resources: mcp.resources.map((r) => r.uri),
+    prompts: card.prompts,
+    resources: card.resources,
   };
 }
 

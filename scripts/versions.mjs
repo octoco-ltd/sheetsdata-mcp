@@ -41,7 +41,8 @@ export const VERSION_FIELDS = [
   // MCP Registry entry: the server's version and the npm package it points at.
   { file: "server.json", path: ["version"] },
   { file: "server.json", path: ["packages", 0, "version"] },
-  { file: "mcp.json", path: ["version"] },
+  // Agent Plugins (Open Plugins) manifest; mcp.json beside it carries no version.
+  { file: ".plugin/plugin.json", path: ["version"] },
   // The bundle's runtime package: not published, kept aligned for bookkeeping.
   { file: "bundle/package.json", path: ["version"] },
   { file: "bundle/package-lock.json", path: ["version"] },
