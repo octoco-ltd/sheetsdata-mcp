@@ -13,6 +13,11 @@ Each release's section becomes its GitHub Release notes (see
 
 ### Fixed
 
+- **`--api-key` parsing.** `--api-key=KEY` is now accepted (it was
+  ignored, and the CLI silently fell back to OAuth). `--api-key` with
+  no value, or followed by another flag such as `--api-key --foo`, now
+  stops with an error and exit status 1 instead of taking the flag as
+  the key.
 - **`mcp.json`** is now an Agent Plugins (Open Plugins) MCP file: one
   `mcpServers` entry for the remote server. It held our own tool, prompt
   and resource lists, which Cursor's plugin directory (now Grok Build's)

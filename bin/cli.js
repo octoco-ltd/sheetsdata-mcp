@@ -137,16 +137,65 @@ export function exitStatusFor(code, signal) {
 // there.
 const FORWARDED_SIGNALS = ["SIGINT", "SIGTERM"];
 
-function main() {
-  // --api-key wins over SHEETSDATA_API_KEY. Both are trimmed, as
-  // bundle/index.js does: a key pasted with a trailing newline would
-  // otherwise become a malformed Bearer header, and a whitespace-only
-  // value means "no key".
-  const keyIdx = process.argv.indexOf("--api-key");
-  const flagKey = keyIdx === -1 ? "" : (process.argv[keyIdx + 1] ?? "").trim();
-  const apiKey = flagKey || (process.env.SHEETSDATA_API_KEY ?? "").trim();
+/**
+ * Work out the API key from the command line and the environment. Pure
+ * function (no I/O, no process access), so it is cheap to unit test.
+ *
+ * `--api-key KEY` and `--api-key=KEY` are both accepted, and the flag
+ * wins over `SHEETSDATA_API_KEY`. Both are trimmed, as bundle/index.js
+ * does: a key pasted with a trailing newline would otherwise become a
+ * malformed Bearer header, and a whitespace-only value means "no key".
+ * `--api-key` with nothing after it, or with another flag (`--foo`)
+ * where the value should be, is an error rather than silently taking
+ * that flag as the key.
+ *
+ * Returns `{ apiKey, flagUsed, error }`. `apiKey` is "" when no key is
+ * set (the OAuth path); `flagUsed` is true when the flag carried a
+ * non-blank value, so the caller can print the deprecation warning;
+ * `error` is a message to print before exiting non-zero, or `null`.
+ */
+export function resolveApiKey({ argv = [], env = {} } = {}) {
+  let flagKey = "";
 
-  if (flagKey) {
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--api-key") {
+      const value = argv[i + 1];
+      if (value === undefined || value.startsWith("--")) {
+        return {
+          apiKey: "",
+          flagUsed: false,
+          error:
+            "--api-key needs a value: pass --api-key <key> or --api-key=<key>, " +
+            "or set SHEETSDATA_API_KEY (preferred).",
+        };
+      }
+      flagKey = value.trim();
+      break;
+    }
+    if (arg.startsWith("--api-key=")) {
+      flagKey = arg.slice("--api-key=".length).trim();
+      break;
+    }
+  }
+
+  const apiKey = flagKey || String(env.SHEETSDATA_API_KEY ?? "").trim();
+  return { apiKey, flagUsed: flagKey !== "", error: null };
+}
+
+function main() {
+  const { apiKey, flagUsed, error } = resolveApiKey({
+    argv: process.argv.slice(2),
+    env: process.env,
+  });
+
+  if (error) {
+    console.error(error);
+    process.exit(1);
+    return;
+  }
+
+  if (flagUsed) {
     console.error(
       "--api-key is deprecated: the key stays visible in the process list and your shell history.\n" +
         "Set SHEETSDATA_API_KEY instead.\n"
