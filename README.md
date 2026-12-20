@@ -116,10 +116,10 @@ Use whichever your client supports; both bill the same organisation.
 |---|---|---|
 | Best for | Interactive clients | CI, scripts, headless agents, clients without MCP OAuth |
 | What you do | Add the URL, then sign in to SheetsData in the browser tab that opens | Create a key at [sheetsdata.com/dashboard/keys](https://sheetsdata.com/dashboard/keys) and send `Authorization: Bearer <key>` |
-| Standards | OAuth 2.1 with PKCE, dynamic client registration ([RFC 7591](https://datatracker.ietf.org/doc/html/rfc7591)), discovery ([RFC 8414](https://datatracker.ietf.org/doc/html/rfc8414), [RFC 9728](https://datatracker.ietf.org/doc/html/rfc9728)) | Bearer token ([RFC 6750](https://datatracker.ietf.org/doc/html/rfc6750)) |
+| Standards | OAuth 2.1 with PKCE, client ID metadata documents ([draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/)), dynamic client registration ([RFC 7591](https://datatracker.ietf.org/doc/html/rfc7591)), discovery ([RFC 8414](https://datatracker.ietf.org/doc/html/rfc8414), [RFC 9728](https://datatracker.ietf.org/doc/html/rfc9728)) | Bearer token ([RFC 6750](https://datatracker.ietf.org/doc/html/rfc6750)) |
 | Revoke | Per app, from [the dashboard](https://sheetsdata.com/dashboard/keys) | Delete the key |
 
-If a client asks how to register an OAuth client, choose automatic (dynamic) registration; SheetsData doesn't support client ID metadata documents yet.
+If a client asks how to register an OAuth client, either way works: SheetsData accepts a client ID metadata document (what Claude calls its published identity) and automatic (dynamic) registration.
 
 With the `@sheetsdata/mcp` proxy or the Claude Desktop bundle, a browser tab that opens even though you set an API key means the key was rejected, and the proxy fell back to OAuth. Check the key, or create a new one, at [sheetsdata.com/dashboard/keys](https://sheetsdata.com/dashboard/keys).
 
@@ -161,7 +161,7 @@ Every client below was checked against its own documentation on 2026-10-16 (link
 
 ### Claude (claude.ai and Claude Desktop)
 
-**Custom connector (OAuth).** Open **Customize → Connectors**, click **+ Add**, then **Add custom connector**. Name it `SheetsData`, paste `https://mcp.sheetsdata.com/mcp` and click **Continue**. Under **OAuth client**, choose **Register automatically**: SheetsData doesn't support the default "Use Claude's published identity" option yet. Click **Add**, then **Connect**, and sign in to SheetsData in the browser tab that opens. On Team and Enterprise plans an owner adds it under **Organization settings → Connectors → Add → Custom → Web**. Free plans can add one custom connector.
+**Custom connector (OAuth).** Open **Customize → Connectors**, click **+ Add**, then **Add custom connector**. Name it `SheetsData`, paste `https://mcp.sheetsdata.com/mcp` and click **Continue**. Under **OAuth client**, keep **Use Claude's published identity** (the default) or choose **Register automatically**. Click **Add**, then **Connect**, and sign in to SheetsData in the browser tab that opens. On Team and Enterprise plans an owner adds it under **Organization settings → Connectors → Add → Custom → Web**. Free plans can add one custom connector.
 
 **Claude Desktop bundle.** Download `sheetsdata-x.y.z.mcpb` from the [latest release](https://github.com/octoco-ltd/sheetsdata-mcp/releases/latest) and drop it onto the Claude Desktop window. Leave the API key field blank to sign in with OAuth, or paste a key.
 

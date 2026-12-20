@@ -11,6 +11,14 @@ Each release's section becomes its GitHub Release notes (see
 
 ## [Unreleased]
 
+### Changed
+
+- **Registry title** is "SheetsData — Electronic Component Datasheets", so
+  directories stop filing the server with Google Sheets tools.
+- **README:** Claude's default "Use Claude's published identity" works.
+  The server has accepted client ID metadata documents since October
+  2026; the README still said to choose "Register automatically".
+
 ### Deprecated
 
 - **`--api-key`** prints a warning when used. The CLI stays running for
