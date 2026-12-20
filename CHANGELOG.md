@@ -9,6 +9,16 @@ Each release's section becomes its GitHub Release notes (see
 [RELEASING.md](RELEASING.md)). Notes for 1.3.2 and earlier are on the
 [releases page](https://github.com/octoco-ltd/sheetsdata-mcp/releases).
 
+## [Unreleased]
+
+### Deprecated
+
+- **`--api-key`** prints a warning when used. The CLI stays running for
+  the whole session, so a key passed on the command line sits in the
+  process list (any local user can read it with `ps`) and in shell
+  history. Set `SHEETSDATA_API_KEY` instead, as every config example
+  already does; the flag will be removed in a later major release.
+
 ## [1.5.0] - 2026-12-04
 
 **OAuth users sign in once more after updating.** mcp-remote 0.17
