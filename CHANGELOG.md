@@ -11,6 +11,8 @@ Each release's section becomes its GitHub Release notes (see
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-20
+
 ### Changed
 
 - **Registry title** is "SheetsData — Electronic Component Datasheets", so
