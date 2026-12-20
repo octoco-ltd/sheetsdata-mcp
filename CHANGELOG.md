@@ -11,6 +11,8 @@ Each release's section becomes its GitHub Release notes (see
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-20
+
 ### Fixed
 
 - **`--api-key` parsing.** `--api-key=KEY` is now accepted (it was
