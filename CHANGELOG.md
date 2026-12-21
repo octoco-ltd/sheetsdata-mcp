@@ -28,30 +28,6 @@ Each release's section becomes its GitHub Release notes (see
   `gemini extensions install` working: with the bundle as a release's
   only asset, Gemini CLI tried to install the `.mcpb` as the extension.
 
-### Fixed
-
-- **Agent Plugins manifest location.** The plugin manifest is now
-  `plugin.json` at the repository root, where the Agent Plugins
-  specification requires it and where plugin directories look for it.
-  It was in `.plugin/plugin.json`, which no version of the specification
-  reads, so directories that follow it found no manifest. It now targets
-  specification 1.1.0, with a `displayName`, links to the privacy policy
-  and terms of service, and the icon at `assets/icon.png`; `mcp.json`
-  names the same specification version, as a client requires.
-- **Listings match the hosted server.** `search_parts` no longer claims
-  stock and price from each distributor (results from Mouser carry
-  neither today); it gives each part's datasheet status, and
-  `get_part_details` and `check_bom` give stock and price. The
-  `search_datasheets` example is a question a number can't answer
-  ("LDO stable with ceramic output capacitors"), since numeric limits
-  are the free `find_parts`'s job. `check_design_fit` can also answer
-  INSUFFICIENT_DATA. The README and the Claude Desktop bundle say so.
-- **README:** the Resources table lists `sheetsdata://parameters`, every
-  parameter name `find_parts` accepts. The README no longer says each
-  client's steps were checked on 2026-10-16.
-- **npm description** carries the MCP Registry title and description,
-  and says OAuth 2.1 (it said OAuth 2.0).
-
 ### Removed
 
 - **`.well-known/mcp/server-card.json`.** The repository's own server
@@ -64,6 +40,29 @@ Each release's section becomes its GitHub Release notes (see
   `https://mcp.sheetsdata.com/mcp/server-card`. The README's Prompts and
   Resources tables are now the lists `npm run check-live` compares with
   the server.
+
+### Fixed
+
+- **Agent Plugins manifest location.** The plugin manifest is now
+  `plugin.json` at the repository root, where the Agent Plugins
+  specification requires it and where plugin directories look for it.
+  It was in `.plugin/plugin.json`, which the specification does not
+  read, so directories that follow it found no manifest. It now targets
+  specification 1.1.0, with a `displayName`, links to the privacy policy
+  and terms of service, and the icon at `assets/icon.png`; `mcp.json`
+  names the same specification version, as a client requires.
+- **Listings match the hosted server.** `search_parts` no longer claims
+  stock and price from each distributor (results from Mouser carry
+  neither today); it gives each part's datasheet status, and
+  `get_part_details` and `check_bom` give stock and price. The
+  `search_datasheets` example is a question a number can't answer
+  ("LDO stable with ceramic output capacitors"), since numeric limits
+  are the free `find_parts`'s job. `check_design_fit` can also answer
+  INSUFFICIENT_DATA. The README and the Claude Desktop bundle say so.
+- **README** no longer says each client's steps were checked on
+  2026-10-16.
+- **npm description** carries the MCP Registry title and description,
+  and says OAuth 2.1 (it said OAuth 2.0).
 
 ## [1.6.2] - 2026-12-21
 
