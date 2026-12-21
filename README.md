@@ -54,24 +54,27 @@ read_datasheet("TPS54302", section="pinout")
 
 ## Tools
 
-Prices are per call and the same on every plan. A call that fails is not charged. Current prices are on [sheetsdata.com/pricing](https://sheetsdata.com/pricing).
+You pay for the datasheets your agent reads, not for calls. A datasheet counts once a month, the first time your agent reads from it; every further call on it that month is included. Finding parts is always free, and a call that fails counts nothing. Plans are on [sheetsdata.com/pricing](https://sheetsdata.com/pricing).
 
-| Tool | Price | What it does |
+| Tool | Counts | What it does |
 |------|------:|--------------|
 | `search_parts` | Free | Find parts by part number or keyword across JLCPCB, Mouser and DigiKey, merged by MPN, with stock, price and datasheet status from each. |
 | `find_parts` | Free | Find parts that meet numeric specs with units (e.g. Vin ≥ 24 V, Iout ≥ 2 A), package or stock; each constraint reports pass, fail or unknown with its source. |
 | `get_part_details` | Free | A part's key parameters, package, pricing, stock and datasheet status, by MPN or LCSC number. |
-| `check_bom` | 2¢ | Check up to 50 BOM lines for lifecycle, stock against quantity, single-distributor sourcing, datasheet status and stale prices. |
-| `prefetch_datasheets` | Free | Start reading up to 20 datasheets at once, so a whole BOM is ready before you ask about it. |
+| `check_bom` | Free | Check up to 50 BOM lines, pasted as text (KiCad, CSV, JLCPCB, a plain list) or as lines: lifecycle, stock against quantity, sourcing, and RoHS, REACH, MSL, ECCN and HTS per line; suggests in-stock JLCPCB parts for value-only passives. |
+| `prefetch_datasheets` | Free¹ | Start reading up to 20 datasheets at once, so a whole BOM is ready before you ask about it. |
 | `check_extraction_status` | Free | Report how far a datasheet that is still being read has got. |
-| `read_datasheet` | 2¢ | Any section of a datasheet as text and tables (summary, pinout, electrical, absolute maximum ratings, package, or any heading), or a search within one datasheet. |
-| `search_datasheets` | 2¢ | Search every datasheet read so far by meaning, e.g. "LDO with PSRR above 70 dB". |
-| `compare_parts` | 2¢ | Compare 2–5 parts side by side: parameters, package, pricing, stock and datasheet summaries. |
-| `find_alternative` | 2¢ | Find drop-in and functional substitutes for a part, ranked by spec, package and stock match. |
-| `check_design_fit` | 5¢ | Check operating conditions against the absolute maximum and recommended ratings: PASS, WARNING or FAIL per condition, with the datasheet row it used. |
-| `analyze_image` | 5¢ | Read values off a datasheet figure: a characteristic graph, package drawing or pin diagram. |
+| `read_datasheet` | Its datasheets | Any section of a datasheet as text and tables (summary, pinout, electrical, absolute maximum ratings, package, or any heading), or a search within one datasheet. |
+| `search_datasheets` | Its datasheets | Search every datasheet read so far by meaning, e.g. "LDO with PSRR above 70 dB". |
+| `compare_parts` | Its datasheets | Compare 2–5 parts side by side: parameters, package, pricing, stock and datasheet summaries. |
+| `find_alternative` | Its datasheets | Find drop-in and functional substitutes for a part, ranked by spec, package and stock match. |
+| `check_design_fit` | Its datasheets | Check operating conditions against the absolute maximum and recommended ratings: PASS, WARNING or FAIL per condition, with the datasheet row it used. |
+| `analyze_image` | Its datasheets | Read values off a datasheet figure: a characteristic graph, package drawing or pin diagram. |
 | `request_datasheet_upload` | Free | Get a private upload link for a datasheet PDF we couldn't find. |
-| `confirm_datasheet_upload` | 10¢ | Verify the uploaded PDF (hash, valid PDF, MPN on page one) and read it into your organisation's private library. Not charged if the file fails the checks. |
+| `confirm_datasheet_upload` | Upload² | Verify the uploaded PDF (hash, valid PDF, MPN on page one) and read it into your organisation's private library. Not charged if the file fails the checks. |
+
+¹ Free for datasheets already read; starting to read a new one counts that datasheet.
+² On Free an upload is one of the month's datasheets; Pro, Team and API include 25 uploads a month per seat, then 15¢ each.
 
 Pass manufacturer part numbers (`TPS54302`, `STM32F446RCT6`) or LCSC numbers (`C2837938`), not values like `100nF` or reference designators like `R1`. A datasheet nobody has asked for yet is read on first request (poll `check_extraction_status`); after that it is cached for everyone.
 
@@ -97,14 +100,16 @@ Built-in prompts that walk the agent through common hardware tasks:
 | `sheetsdata://workflow` | The recommended tool order for component selection and design validation. |
 | `sheetsdata://tips/datasheet-pitfalls` | The eight most common datasheet reading mistakes: absolute maximum vs recommended, typical vs worst case, thermal derating, logic levels, I2C/SPI gotchas, decoupling, exposed pads, lifecycle. |
 | `sheetsdata://tips/design-review-checklist` | A hardware design review checklist (power, signal interfaces, component selection, firmware), pointing at the tool or prompt for each check. |
+| `sheetsdata://parameters` | Every parameter name `find_parts` accepts, with its unit and how many catalogue parts carry a value for it (JSON). |
 
 ## Pricing
 
-Finding parts and getting datasheets ready to read are free; a datasheet answer is 2¢ and an AI check 5¢. Each plan's monthly price is spent as usage.
+You pay for the distinct datasheets your agent reads in a month. Finding parts and checking a BOM are free.
 
-- **Free** is $0 with no card: $2 of usage every month, refilled, and up to 10 new datasheets a day (datasheets already read are unlimited). It stops at $2 rather than charging you.
-- **Pro** is $20 a month, all of it usage (about 1,000 datasheet answers): no daily cap on new datasheets, a private parts library, and list prices past $20 up to a spend cap you set.
-- **Team** is $60 a month of usage pooled across up to 10 people, with a shared private parts library.
+- **Free**: 25 datasheets a month, no card. It stops, with an upgrade link, past them.
+- **Pro**: $20 a month for 250 datasheets, then 8¢ each up to a spend cap you set.
+- **Team**: $25 a seat a month (at least 3), 250 datasheets a seat, pooled, then 8¢ each.
+- **API**: $499 a month for 5,000 datasheets, then 6¢ each. For showing answers in your own product (never the PDFs).
 
 Plans, limits and fees: [sheetsdata.com/pricing](https://sheetsdata.com/pricing).
 

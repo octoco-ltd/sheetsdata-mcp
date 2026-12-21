@@ -79,7 +79,8 @@
   "resources": [
     "sheetsdata://workflow",
     "sheetsdata://tips/datasheet-pitfalls",
-    "sheetsdata://tips/design-review-checklist"
+    "sheetsdata://tips/design-review-checklist",
+    "sheetsdata://parameters"
   ],
   "links": {
     "homepage": "https://sheetsdata.com",

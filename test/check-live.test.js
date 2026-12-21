@@ -15,6 +15,14 @@ test("priceFromDescription reads the price a tool description opens with", () =>
   assert.equal(priceFromDescription(""), null);
 });
 
+test("priceFromDescription reads the per-datasheet openings the server uses since 21 December 2026", () => {
+  assert.equal(priceFromDescription("Counts each datasheet it returns content from toward your plan. A datasheet counts once a month."), "Its datasheets");
+  assert.equal(priceFromDescription("Free for datasheets already read; starting a new extraction counts that datasheet toward your plan."), "Free¹");
+  assert.equal(priceFromDescription("Included in every plan: it reads distributor data and opens no datasheet."), "Free");
+  assert.equal(priceFromDescription("Paid plans include 25 uploads a month (a seat), then 15¢ each."), "Upload²");
+  assert.equal(priceFromDescription("Reads a datasheet. Counts each datasheet it returns content from."), null);
+});
+
 test("readmePrices reads only the Tools table", () => {
   const readme = [
     "## Tools",
@@ -85,6 +93,6 @@ test("parityProblems: a description without a price is reported, not read as fre
 test("the README prices every listed tool in the form the server states prices", () => {
   const { tools, prices } = readRepoListings();
   for (const name of tools) {
-    assert.match(prices.get(name) ?? "", /^(Free|\d+¢)$/, `README price for ${name}`);
+    assert.match(prices.get(name) ?? "", /^(Free|Free¹|Its datasheets|Upload²|\d+¢)$/, `README price for ${name}`);
   }
 });
