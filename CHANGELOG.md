@@ -11,6 +11,17 @@ Each release's section becomes its GitHub Release notes (see
 
 ## [Unreleased]
 
+### Fixed
+
+- **Agent Plugins manifest location.** The plugin manifest is now
+  `plugin.json` at the repository root, where the Agent Plugins
+  specification requires it and where plugin directories look for it.
+  It was in `.plugin/plugin.json`, which no version of the specification
+  reads, so directories that follow it found no manifest. It now targets
+  specification 1.1.0, with a `displayName`, links to the privacy policy
+  and terms of service, and the icon at `assets/icon.png`; `mcp.json`
+  names the same specification version, as a client requires.
+
 ## [1.6.2] - 2026-12-21
 
 ### Changed

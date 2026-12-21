@@ -5,7 +5,7 @@
 // server had 14), so they must name the same things.
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -47,19 +47,52 @@ test("the README lists the server card's prompts and resources", () => {
   assert.deepEqual(readmeTableNames("Resources"), card.resources);
 });
 
-// mcp.json at the root is the Agent Plugins (Open Plugins) MCP file that
-// plugin directories read (Cursor's, now Grok Build's). It held our own
-// tool/prompt lists until 2026-12-20, and the directory read each of its
+// The repo root is an Agent Plugins package (https://agent-plugins.org):
+// plugin directories (Cursor's, now Grok Build's; OpenAI's; Kiro; Devin)
+// read plugin.json and mcp.json from it. mcp.json held our own
+// tool/prompt lists until 2026-12-20, and a directory read each of its
 // top-level keys as a server: "Includes 12 MCP servers", one of them
-// named "authentication". The schema allows only these two keys.
+// named "authentication". The manifest sat in .plugin/plugin.json, a
+// location the spec never had, until 2026-12-21.
+const AGENT_PLUGINS_VERSION = "1.1.0";
+
+test("plugin.json is an Agent Plugins manifest at the root", () => {
+  assert.ok(!existsSync(join(REPO_ROOT, ".plugin")), ".plugin/ is not a manifest location: use root plugin.json");
+  const plugin = readJson("plugin.json");
+  assert.equal(plugin.$schema, `https://agent-plugins.org/schemas/${AGENT_PLUGINS_VERSION}/plugin.schema.json`);
+  // The schema is closed; a client reports and drops any other key.
+  const allowed = [
+    "$schema", "name", "version", "displayName", "description", "author", "homepage", "repository",
+    "license", "privacyPolicyUrl", "termsOfServiceUrl", "keywords", "extensions",
+  ];
+  assert.deepEqual(Object.keys(plugin).filter((key) => !allowed.includes(key)), []);
+  assert.deepEqual(Object.keys(plugin.author).filter((key) => !["name", "email", "url"].includes(key)), []);
+  assert.match(plugin.name, /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/);
+  assert.doesNotMatch(plugin.name, /--|\.\./);
+  assert.equal(plugin.name, "sheetsdata");
+  assert.equal(plugin.displayName, "SheetsData");
+  assert.equal(plugin.privacyPolicyUrl, "https://sheetsdata.com/privacy");
+  assert.equal(plugin.termsOfServiceUrl, "https://sheetsdata.com/terms");
+});
+
 test("mcp.json is an Agent Plugins MCP file naming the one remote server", () => {
   const mcp = readJson("mcp.json");
   assert.deepEqual(Object.keys(mcp).sort(), ["$schema", "mcpServers"]);
-  assert.equal(mcp.$schema, "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json");
+  // It must name the same spec version as plugin.json, or a client
+  // disables it.
+  assert.equal(mcp.$schema, `https://agent-plugins.org/schemas/${AGENT_PLUGINS_VERSION}/mcp.schema.json`);
   assert.deepEqual(mcp.mcpServers, {
     sheetsdata: { type: "streamable-http", url: "https://mcp.sheetsdata.com/mcp" },
   });
-  assert.equal(readJson(".plugin/plugin.json").name, "sheetsdata");
+});
+
+// The spec reserves assets/ for icon.<ext> files and nothing else.
+test("assets/ holds only the plugin icon, the same image as logo.png", () => {
+  assert.deepEqual(readdirSync(join(REPO_ROOT, "assets")), ["icon.png"]);
+  assert.ok(
+    readFileSync(join(REPO_ROOT, "assets/icon.png")).equals(readFileSync(join(REPO_ROOT, "logo.png"))),
+    "assets/icon.png differs from logo.png",
+  );
 });
 
 test("every listing points at the same server URL", () => {

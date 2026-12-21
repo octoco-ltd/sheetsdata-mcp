@@ -40,7 +40,7 @@ jobs:
         run: |
           node -e "
             const fs = require('node:fs');
-            const files = ['package.json', 'manifest.json', 'mcp.json', 'server.json', '.well-known/mcp/server-card.json'];
+            const files = ['package.json', 'manifest.json', 'plugin.json', 'mcp.json', 'server.json', '.well-known/mcp/server-card.json'];
             for (const f of files) {
               JSON.parse(fs.readFileSync(f, 'utf8'));
             }

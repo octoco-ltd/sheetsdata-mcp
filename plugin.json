@@ -1,15 +1,19 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "sheetsdata",
   "version": "1.6.2",
+  "displayName": "SheetsData",
   "description": "Electronic component datasheets for AI agents: pinouts, specs, package info and design checks.",
   "author": {
     "name": "Octoco Ltd",
+    "email": "team@sheetsdata.com",
     "url": "https://sheetsdata.com"
   },
   "homepage": "https://sheetsdata.com",
   "repository": "https://github.com/octoco-ltd/sheetsdata-mcp",
   "license": "MIT",
+  "privacyPolicyUrl": "https://sheetsdata.com/privacy",
+  "termsOfServiceUrl": "https://sheetsdata.com/terms",
   "keywords": [
     "mcp",
     "electronics",
