@@ -11,6 +11,15 @@ Each release's section becomes its GitHub Release notes (see
 
 ## [Unreleased]
 
+### Added
+
+- **Claude Code plugin.** `/plugin marketplace add octoco-ltd/sheetsdata-mcp`,
+  then `/plugin install sheetsdata@sheetsdata`, adds the hosted server
+  (`"type": "http"`) with OAuth sign-in. The plugin is in
+  `plugins/sheetsdata/`, with its own README, and
+  `.claude-plugin/marketplace.json` lists it. Its version moves with
+  every release, so Claude Code offers the update.
+
 ### Fixed
 
 - **Agent Plugins manifest location.** The plugin manifest is now

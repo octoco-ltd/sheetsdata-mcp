@@ -44,6 +44,9 @@ export const VERSION_FIELDS = [
   // Agent Plugins manifest, at the repo root as the spec requires; mcp.json
   // beside it carries no version.
   { file: "plugin.json", path: ["version"] },
+  // Claude Code plugin, listed by .claude-plugin/marketplace.json. Claude
+  // Code offers an update only when this version changes.
+  { file: "plugins/sheetsdata/.claude-plugin/plugin.json", path: ["version"] },
   // The bundle's runtime package: not published, kept aligned for bookkeeping.
   { file: "bundle/package.json", path: ["version"] },
   { file: "bundle/package-lock.json", path: ["version"] },

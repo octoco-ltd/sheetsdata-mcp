@@ -13,7 +13,7 @@ Server URL:  https://mcp.sheetsdata.com/mcp   (Streamable HTTP)
 Sign-in:     MCP OAuth (browser), or an API key as "Authorization: Bearer <key>"
 ```
 
-This repository holds the install configs, the [`@sheetsdata/mcp`](https://www.npmjs.com/package/@sheetsdata/mcp) stdio proxy for clients that only start local servers, and the Claude Desktop bundle. The server itself is a hosted service.
+This repository holds the install configs, the [`@sheetsdata/mcp`](https://www.npmjs.com/package/@sheetsdata/mcp) stdio proxy for clients that only start local servers, the Claude Desktop bundle and the [Claude Code plugin](plugins/sheetsdata). The server itself is a hosted service.
 
 <p align="center">
   <a href="https://sheetsdata.com/signup">Create a free account</a> &nbsp;·&nbsp;
@@ -199,6 +199,15 @@ claude mcp add --transport http sheetsdata https://mcp.sheetsdata.com/mcp
 ```
 
 Start Claude Code, run `/mcp`, choose **sheetsdata → Authenticate** and sign in (or run `claude mcp login sheetsdata` from your shell). Add `--scope user` to have SheetsData in every project.
+
+Or install the SheetsData plugin, which adds the same server; Claude Code offers its updates:
+
+```
+/plugin marketplace add octoco-ltd/sheetsdata-mcp
+/plugin install sheetsdata@sheetsdata
+```
+
+Then run `/mcp`, choose **plugin:sheetsdata:sheetsdata → Authenticate** and sign in.
 
 <details>
 <summary>Use an API key instead</summary>

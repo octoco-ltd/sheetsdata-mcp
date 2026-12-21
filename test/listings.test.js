@@ -99,9 +99,63 @@ test("assets/ holds only the plugin icon, the same image as logo.png", () => {
   );
 });
 
+// The Claude Code plugin lives in its own folder, listed by the
+// marketplace file at .claude-plugin/marketplace.json, so that
+// `/plugin marketplace add octoco-ltd/sheetsdata-mcp` finds it. It is
+// not the repo root: Claude Code installs the npm dependencies of a
+// plugin root that holds package.json and a lockfile, Anthropic's
+// directory holds such a plugin for review, and claude.ai won't install
+// one with a top-level bin/. Rules from code.claude.com/docs/en/plugins
+// and claude.com/docs/plugins/pre-submission-checklist.
+const CLAUDE_PLUGIN = "plugins/sheetsdata";
+
+test("the Claude Code marketplace lists the plugin under its own name", () => {
+  const marketplace = readJson(".claude-plugin/marketplace.json");
+  assert.equal(marketplace.name, "sheetsdata");
+  assert.ok(marketplace.owner?.name, "marketplace.json needs owner.name");
+  assert.deepEqual(marketplace.plugins.map((p) => [p.name, p.source]), [["sheetsdata", `./${CLAUDE_PLUGIN}`]]);
+  // The install id is <entry name>@<marketplace>; the skills prefix is
+  // the manifest name. They must agree.
+  assert.equal(readJson(`${CLAUDE_PLUGIN}/.claude-plugin/plugin.json`).name, marketplace.plugins[0].name);
+  // plugin.json carries the version; a second one in the entry draws a warning.
+  assert.equal(marketplace.plugins[0].version, undefined);
+});
+
+test("the Claude Code plugin is a remote MCP server and nothing that runs locally", () => {
+  assert.deepEqual(readJson(`${CLAUDE_PLUGIN}/.mcp.json`), {
+    mcpServers: { sheetsdata: { type: "http", url: "https://mcp.sheetsdata.com/mcp" } },
+  });
+  // .DS_Store is git-ignored; Finder may still drop one in a checkout.
+  const files = readdirSync(join(REPO_ROOT, CLAUDE_PLUGIN), { recursive: true })
+    .filter((f) => !f.endsWith(".DS_Store"))
+    .sort();
+  assert.deepEqual(files, [".claude-plugin", ".claude-plugin/plugin.json", ".mcp.json", "README.md", "icon.png"]);
+});
+
+test("the Claude Code plugin has what Anthropic's directory requires", () => {
+  const plugin = readJson(`${CLAUDE_PLUGIN}/.claude-plugin/plugin.json`);
+  assert.match(plugin.name, /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/);
+  for (const field of ["displayName", "version", "description", "license"]) assert.ok(plugin[field], `plugin.json needs ${field}`);
+  assert.ok(plugin.author?.name, "plugin.json needs author.name");
+  for (const field of ["homepage", "documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl"]) {
+    assert.match(plugin[field], /^https:\/\//, `${field} must be an https URL`);
+  }
+  assert.equal(plugin.icon, "./icon.png");
+  assert.ok(
+    readFileSync(join(REPO_ROOT, CLAUDE_PLUGIN, "icon.png")).equals(readFileSync(join(REPO_ROOT, "logo.png"))),
+    `${CLAUDE_PLUGIN}/icon.png differs from logo.png`,
+  );
+  // The directory shows the README as the listing and blocks one under
+  // 40 words, not counting code blocks.
+  const prose = read(`${CLAUDE_PLUGIN}/README.md`).replace(/```[\s\S]*?```/g, "");
+  const words = prose.split(/\s+/).filter((w) => /\w/.test(w)).length;
+  assert.ok(words >= 40, `${CLAUDE_PLUGIN}/README.md has ${words} words outside code blocks`);
+});
+
 test("every listing points at the same server URL", () => {
   const url = "https://mcp.sheetsdata.com/mcp";
   assert.equal(readJson("mcp.json").mcpServers.sheetsdata.url, url);
+  assert.equal(readJson(`${CLAUDE_PLUGIN}/.mcp.json`).mcpServers.sheetsdata.url, url);
   assert.deepEqual(
     readJson("server.json").remotes.map((r) => r.url),
     [url],

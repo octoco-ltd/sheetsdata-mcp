@@ -1,0 +1,27 @@
+{
+  "name": "sheetsdata",
+  "displayName": "SheetsData",
+  "version": "1.6.1",
+  "description": "Electronic component datasheets for AI agents: pinouts, specs, package info and design checks.",
+  "author": {
+    "name": "Octoco Ltd",
+    "email": "team@sheetsdata.com",
+    "url": "https://sheetsdata.com"
+  },
+  "homepage": "https://sheetsdata.com",
+  "repository": "https://github.com/octoco-ltd/sheetsdata-mcp",
+  "license": "MIT",
+  "keywords": [
+    "electronics",
+    "datasheets",
+    "electronic-components",
+    "hardware",
+    "pcb",
+    "bom"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://sheetsdata.com/help",
+  "supportUrl": "https://github.com/octoco-ltd/sheetsdata-mcp/issues",
+  "privacyPolicyUrl": "https://sheetsdata.com/privacy",
+  "termsOfServiceUrl": "https://sheetsdata.com/terms"
+}

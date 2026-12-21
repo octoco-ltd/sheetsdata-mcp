@@ -15,6 +15,11 @@ runs on a `vX.Y.Z` tag and:
 The README's one-click Claude Desktop link points at the latest
 release, so a release without its bundle breaks that install path.
 
+The Claude Code plugin needs no publishing step: Claude Code reads
+`.claude-plugin/marketplace.json` and `plugins/sheetsdata/` from the
+default branch, and offers users an update when the plugin's `version`
+changes, which `npm run set-version` does with every release.
+
 ## One-time setup
 
 Nothing is stored as a secret; both registries trust this repository's
@@ -38,8 +43,9 @@ git switch -c release/vX.Y.Z origin/main
 npm ci
 
 # Every version field moves together (package.json and its lockfile,
-# manifest.json, server.json, plugin.json, bundle/package.json and its
-# lockfile). Don't edit them by hand or with sed: the lockfiles also
+# manifest.json, server.json, plugin.json, the Claude Code plugin's
+# plugins/sheetsdata/.claude-plugin/plugin.json, bundle/package.json and
+# its lockfile). Don't edit them by hand or with sed: the lockfiles also
 # hold dependency versions.
 npm run set-version -- X.Y.Z
 
@@ -48,6 +54,10 @@ npm run set-version -- X.Y.Z
 
 npm test
 npm run build-mcpb   # the same build CI and the release run
+
+# With Claude Code installed: the plugin and the marketplace that lists it.
+claude plugin validate --strict plugins/sheetsdata
+claude plugin validate --strict .
 
 # The hosted server is the source of truth for the tools, prompts,
 # resources and per-call prices the listings and README name. This
