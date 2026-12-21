@@ -22,6 +22,19 @@ Each release's section becomes its GitHub Release notes (see
   and terms of service, and the icon at `assets/icon.png`; `mcp.json`
   names the same specification version, as a client requires.
 
+### Removed
+
+- **`.well-known/mcp/server-card.json`.** The repository's own server
+  card used a home-made shape (top-level `transport`, `authentication`
+  and tool lists) that matches neither the MCP Server Card schema nor
+  the card the hosted server serves, and is the likely source of
+  directories listing servers named "transport" and "authentication".
+  No host serves a file from this repository at `/.well-known/`; the
+  hosted server serves its own card at
+  `https://mcp.sheetsdata.com/mcp/server-card`. The README's Prompts and
+  Resources tables are now the lists `npm run check-live` compares with
+  the server.
+
 ## [1.6.2] - 2026-12-21
 
 ### Changed

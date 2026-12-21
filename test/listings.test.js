@@ -1,50 +1,54 @@
-// The tool, prompt and resource lists are written out in three places
-// that scanners and clients read separately: manifest.json (Claude
-// Desktop bundle), .well-known/mcp/server-card.json and the README.
-// They have drifted before (the server card listed 12 tools after the
-// server had 14), so they must name the same things.
+// The tool list is written out twice, in manifest.json (Claude Desktop
+// bundle) and the README, and they must name the same tools. The README
+// alone lists the prompts and resources; scripts/check-live.mjs compares
+// all three lists with the hosted server.
+//
+// The repo held a third copy until 2026-12-21, a home-made
+// .well-known/mcp/server-card.json, and it drifted (12 tools when the
+// server had 14). The hosted server serves the real card, in the Server
+// Card schema, at https://mcp.sheetsdata.com/mcp/server-card.
 
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { readmeTableNames } from "../scripts/check-live.mjs";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => readFileSync(join(REPO_ROOT, file), "utf8");
 const readJson = (file) => JSON.parse(read(file));
 
-const names = (items) => items.map((item) => item.name ?? item.uri ?? item);
-
 /** The backticked first-column names of the table under a README `## heading`. */
-function readmeTableNames(heading) {
-  const lines = read("README.md").split(/\r?\n/);
-  const start = lines.indexOf(`## ${heading}`);
-  assert.notEqual(start, -1, `README has no "## ${heading}" section`);
-  const found = [];
-  for (const line of lines.slice(start + 1)) {
-    if (line.startsWith("## ")) break;
-    const match = /^\| `([^`]+)` \|/.exec(line);
-    if (match) found.push(match[1]);
-  }
+function readmeNames(heading) {
+  const found = readmeTableNames(read("README.md"), heading);
+  assert.ok(found.length > 0, `README has no "## ${heading}" table`);
   return found;
 }
 
-const manifestTools = names(readJson("manifest.json").tools);
+const manifestTools = readJson("manifest.json").tools.map((tool) => tool.name);
 
 test("the tool list has no duplicates", () => {
   assert.equal(new Set(manifestTools).size, manifestTools.length);
 });
 
-test("the server card and the README list the bundle's tools", () => {
-  assert.deepEqual(names(readJson(".well-known/mcp/server-card.json").tools), manifestTools);
-  assert.deepEqual(readmeTableNames("Tools"), manifestTools);
+test("the README lists the bundle's tools", () => {
+  assert.deepEqual(readmeNames("Tools"), manifestTools);
 });
 
-test("the README lists the server card's prompts and resources", () => {
-  const card = readJson(".well-known/mcp/server-card.json");
-  assert.deepEqual(readmeTableNames("Prompts"), card.prompts);
-  assert.deepEqual(readmeTableNames("Resources"), card.resources);
+test("the README lists prompts and resources, each once", () => {
+  for (const heading of ["Prompts", "Resources"]) {
+    const found = readmeNames(heading);
+    assert.equal(new Set(found).size, found.length, `README ${heading} has a duplicate`);
+  }
+  for (const uri of readmeNames("Resources")) assert.match(uri, /^sheetsdata:\/\//);
+});
+
+// A repo file at .well-known/ is served by no host, and the old one's
+// top-level "transport" and "authentication" keys are the likely source
+// of directories listing servers by those names.
+test("the repo carries no server card of its own", () => {
+  assert.ok(!existsSync(join(REPO_ROOT, ".well-known")), "the server card is served by the hosted server, not this repo");
 });
 
 // The repo root is an Agent Plugins package (https://agent-plugins.org):
@@ -98,7 +102,6 @@ test("assets/ holds only the plugin icon, the same image as logo.png", () => {
 test("every listing points at the same server URL", () => {
   const url = "https://mcp.sheetsdata.com/mcp";
   assert.equal(readJson("mcp.json").mcpServers.sheetsdata.url, url);
-  assert.equal(readJson(".well-known/mcp/server-card.json").url, url);
   assert.deepEqual(
     readJson("server.json").remotes.map((r) => r.url),
     [url],

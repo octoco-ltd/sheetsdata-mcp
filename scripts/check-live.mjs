@@ -11,8 +11,9 @@
  * (`initialize`, then `tools/list`, `prompts/list` and
  * `resources/list`; no tool is called) and reports tool names that
  * differ from manifest.json's, prompt and resource names that differ
- * from the server card's (.well-known/mcp/server-card.json), and prices that differ from the README's Tools
- * table. Descriptions are not compared: the listings paraphrase them.
+ * from the README's Prompts and Resources tables, and prices that differ
+ * from the README's Tools table. Descriptions are not compared: the
+ * listings paraphrase them.
  *
  * test/listings.test.js keeps the repo's listings consistent with each
  * other; this keeps them consistent with the server. It needs the
@@ -43,6 +44,20 @@ export function priceFromDescription(description) {
   return match ? `${match[1]}¢` : null;
 }
 
+/** The backticked first-column names of the table under README's `## heading`. */
+export function readmeTableNames(readme, heading) {
+  const lines = readme.split(/\r?\n/);
+  const start = lines.indexOf(`## ${heading}`);
+  const names = [];
+  if (start === -1) return names;
+  for (const line of lines.slice(start + 1)) {
+    if (line.startsWith("## ")) break;
+    const match = /^\| `([^`]+)` \|/.exec(line);
+    if (match) names.push(match[1]);
+  }
+  return names;
+}
+
 /** name → price from the README's `## Tools` table rows (| `name` | price | ... |). */
 export function readmePrices(readme) {
   const lines = readme.split(/\r?\n/);
@@ -59,12 +74,12 @@ export function readmePrices(readme) {
 
 export function readRepoListings(root = REPO_ROOT) {
   const readJson = (file) => JSON.parse(readFileSync(join(root, file), "utf8"));
-  const card = readJson(".well-known/mcp/server-card.json");
+  const readme = readFileSync(join(root, "README.md"), "utf8");
   return {
     tools: readJson("manifest.json").tools.map((t) => t.name),
-    prices: readmePrices(readFileSync(join(root, "README.md"), "utf8")),
-    prompts: card.prompts,
-    resources: card.resources,
+    prices: readmePrices(readme),
+    prompts: readmeTableNames(readme, "Prompts"),
+    resources: readmeTableNames(readme, "Resources"),
   };
 }
 
