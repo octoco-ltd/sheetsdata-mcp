@@ -11,6 +11,21 @@ Each release's section becomes its GitHub Release notes (see
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-21
+
+### Changed
+
+- **Per-datasheet pricing.** The hosted server prices by the datasheets
+  your agent reads in a month, not by call, from 21 December 2026. The
+  README, the Claude Desktop bundle's description and the MCP Registry
+  entry say so:
+  - Free: 25 datasheets a month.
+  - Pro: $20 for 250, then 8¢.
+  - Team: $25 a seat.
+  - API: $499 for 5,000, then 6¢.
+- **`sheetsdata://parameters`** is listed: every parameter name
+  `find_parts` accepts, with its unit.
+
 ## [1.6.1] - 2026-12-20
 
 ### Fixed
