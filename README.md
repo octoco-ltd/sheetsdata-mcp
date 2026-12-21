@@ -200,7 +200,7 @@ claude mcp add --transport http sheetsdata https://mcp.sheetsdata.com/mcp
 
 Start Claude Code, run `/mcp`, choose **sheetsdata → Authenticate** and sign in (or run `claude mcp login sheetsdata` from your shell). Add `--scope user` to have SheetsData in every project.
 
-Or install the SheetsData plugin, which adds the same server (run `/plugin marketplace update sheetsdata` for new versions, or turn on auto-update for the marketplace in `/plugin`):
+Or install the SheetsData plugin, which adds the same server (for new versions run `claude plugin update sheetsdata@sheetsdata`, or turn on auto-update for the marketplace in `/plugin` → **Marketplaces**):
 
 ```
 /plugin marketplace add octoco-ltd/sheetsdata-mcp
@@ -349,7 +349,7 @@ Docs: [Adding MCP servers to Copilot CLI](https://docs.github.com/en/copilot/how
 gemini mcp add --transport http --scope user sheetsdata https://mcp.sheetsdata.com/mcp
 ```
 
-Or install the SheetsData extension (from release 1.6.2), which adds the same server:
+Or install the SheetsData extension (from the first release after 1.6.1), which adds the same server:
 
 ```bash
 gemini extensions install https://github.com/octoco-ltd/sheetsdata-mcp

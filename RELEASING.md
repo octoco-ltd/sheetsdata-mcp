@@ -18,14 +18,19 @@ release, so a release without its bundle breaks that install path.
 Keep a second asset beside the bundle: `gemini extensions install` of
 this repo installs a release's only asset as the extension, and a
 `.mcpb` is not one. With two assets it uses the release's source
-archive, whose `gemini-extension.json` is the extension.
+archive, whose `gemini-extension.json` is the extension. Never attach a
+second asset to 1.6.1 or an older release: those tags have no
+`gemini-extension.json`, so the install would end in "Configuration file
+not found" instead of offering to clone the default branch.
 
 The Claude Code plugin needs no publishing step: Claude Code reads
 `.claude-plugin/marketplace.json` and `plugins/sheetsdata/` from the
 default branch. Users get a new `version` (which `npm run set-version`
-moves with every release) on `/plugin marketplace update`, or by
-themselves once they turn on auto-update for the marketplace; it is off
-by default for marketplaces outside Anthropic's.
+moves with every release) with `claude plugin update sheetsdata@sheetsdata`
+or *Update* in `/plugin` → *Marketplaces* (`claude plugin marketplace
+update` alone refreshes the listing and leaves the installed plugin as
+it was), or by themselves once they turn on auto-update for the
+marketplace; it is off by default for marketplaces outside Anthropic's.
 
 ## One-time setup
 

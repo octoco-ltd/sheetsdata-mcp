@@ -98,10 +98,10 @@ jobs:
 
       # The release carries the bundle and its SHA-256, never the bundle
       # alone: `gemini extensions install` of this repo installs a
-      # release's only asset as the extension, and fails on the .mcpb
-      # ("Unsupported file extension for extraction"). With two assets it
-      # installs the release's source archive, which holds
-      # gemini-extension.json.
+      # release's only asset as the extension, and rejects the .mcpb
+      # ("Unsupported file extension for extraction", then offers a clone
+      # of the default branch). With two assets it installs the release's
+      # source archive, which holds gemini-extension.json.
       - name: Create the GitHub Release, or attach the bundle to it
         if: github.ref_type == 'tag'
         env:

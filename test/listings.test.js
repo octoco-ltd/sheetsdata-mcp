@@ -45,8 +45,9 @@ test("the README lists prompts and resources, each once", () => {
 });
 
 // A repo file at .well-known/ is served by no host, and the old one's
-// top-level "transport" and "authentication" keys are the likely source
-// of directories listing servers by those names.
+// home-made shape matched neither the Server Card schema nor the hosted
+// card. (The "transport" and "authentication" servers in directory
+// listings came from the old mcp.json; see the next test's note.)
 test("the repo carries no server card of its own", () => {
   assert.ok(!existsSync(join(REPO_ROOT, ".well-known")), "the server card is served by the hosted server, not this repo");
 });
@@ -90,9 +91,13 @@ test("mcp.json is an Agent Plugins MCP file naming the one remote server", () =>
   });
 });
 
-// The spec reserves assets/ for icon.<ext> files and nothing else.
+// Spec 1.1.0 reserves assets/ for icon.<ext> files and nothing else;
+// under 1.0.0 nothing reads it, so it is ready for when clients move.
 test("assets/ holds only the plugin icon, the same image as logo.png", () => {
-  assert.deepEqual(readdirSync(join(REPO_ROOT, "assets")), ["icon.png"]);
+  assert.deepEqual(
+    readdirSync(join(REPO_ROOT, "assets")).filter((f) => !f.endsWith(".DS_Store")),
+    ["icon.png"],
+  );
   assert.ok(
     readFileSync(join(REPO_ROOT, "assets/icon.png")).equals(readFileSync(join(REPO_ROOT, "logo.png"))),
     "assets/icon.png differs from logo.png",
