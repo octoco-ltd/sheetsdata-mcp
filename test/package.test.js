@@ -42,6 +42,16 @@ test("server.json uses only fields of its registry schema", () => {
   assert.ok(server.description.length <= 100, "the registry rejects a description over 100 characters");
 });
 
+// npm search shows this description; it said "OAuth 2.0" after the
+// server had moved to OAuth 2.1.
+test("the npm description carries the registry title and description", () => {
+  const { description } = readJson("package.json");
+  const server = readJson("server.json");
+  assert.ok(description.includes(server.title), "package.json description lacks server.json's title");
+  assert.ok(description.includes(server.description), "package.json description lacks server.json's description");
+  assert.match(description, /OAuth 2\.1/);
+});
+
 test("the registry entry keeps OAuth first: an API key is optional on every channel", () => {
   const server = readJson("server.json");
   const inputs = [

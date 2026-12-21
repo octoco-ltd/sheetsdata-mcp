@@ -32,6 +32,8 @@ Each release's section becomes its GitHub Release notes (see
 - **README:** the Resources table lists `sheetsdata://parameters`, every
   parameter name `find_parts` accepts. The README no longer says each
   client's steps were checked on 2026-10-16.
+- **npm description** carries the MCP Registry title and description,
+  and says OAuth 2.1 (it said OAuth 2.0).
 
 ### Removed
 
