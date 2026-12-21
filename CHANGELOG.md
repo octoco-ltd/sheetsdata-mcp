@@ -18,15 +18,17 @@ Each release's section becomes its GitHub Release notes (see
   (`"type": "http"`) with OAuth sign-in. The plugin is in
   `plugins/sheetsdata/`, with its own README, and
   `.claude-plugin/marketplace.json` lists it. Its version moves with
-  every release, so Claude Code offers the update.
+  every release; Claude Code installs it on `/plugin marketplace update`,
+  or by itself when the user turns on auto-update for the marketplace.
 - **Gemini CLI extension.** `gemini-extension.json` at the root makes
   the repository a Gemini CLI extension:
   `gemini extensions install https://github.com/octoco-ltd/sheetsdata-mcp`
   adds the hosted server, and the extension gallery can list it.
 - **Bundle checksum.** Each GitHub Release carries
-  `sheetsdata-X.Y.Z.mcpb.sha256` beside the bundle. This also keeps
-  `gemini extensions install` working: with the bundle as a release's
-  only asset, Gemini CLI tried to install the `.mcpb` as the extension.
+  `sheetsdata-X.Y.Z.mcpb.sha256` beside the bundle. This is what makes
+  `gemini extensions install` work from this release on: with the bundle
+  as a release's only asset, Gemini CLI tries to install the `.mcpb` as
+  the extension and fails.
 
 ### Removed
 
@@ -47,15 +49,12 @@ Each release's section becomes its GitHub Release notes (see
   `plugin.json` at the repository root, where the Agent Plugins
   specification requires it and where plugin directories look for it.
   It was in `.plugin/plugin.json`, which the specification does not
-  read, so directories that follow it found no manifest. It now targets
-  specification 1.1.0, with a `displayName`, links to the privacy policy
-  and terms of service, and the icon at `assets/icon.png`; `mcp.json`
-  names the same specification version, as a client requires.
-- **Listings match the hosted server.** `search_parts` no longer claims
-  stock and price from each distributor (results from Mouser carry
-  neither today); it gives each part's datasheet status, and
-  `get_part_details` and `check_bom` give stock and price. The
-  `search_datasheets` example is a question a number can't answer
+  name (OpenHands still reads it; others found no manifest). It targets
+  specification 1.0.0, the version Codex, Hermes and OpenHands accept
+  (a client rejects a version it does not support), with the icon at
+  `assets/icon.png`; `mcp.json` names the same specification version, as
+  a client requires.
+- **Listings match the hosted server.** The `search_datasheets` example is a question a number can't answer
   ("LDO stable with ceramic output capacitors"), since numeric limits
   are the free `find_parts`'s job. `check_design_fit` can also answer
   INSUFFICIENT_DATA. The README and the Claude Desktop bundle say so.

@@ -58,7 +58,10 @@ test("the repo carries no server card of its own", () => {
 // top-level keys as a server: "Includes 12 MCP servers", one of them
 // named "authentication". The manifest sat in .plugin/plugin.json, a
 // location the spec never had, until 2026-12-21.
-const AGENT_PLUGINS_VERSION = "1.1.0";
+// 1.0.0, not 1.1.0 (tagged 2026-12-16): a client must reject a version it
+// does not support, and Codex, Hermes and OpenHands accept only 1.0.0.
+// Move when they do; 1.1.0 adds displayName and the policy links.
+const AGENT_PLUGINS_VERSION = "1.0.0";
 
 test("plugin.json is an Agent Plugins manifest at the root", () => {
   assert.ok(!existsSync(join(REPO_ROOT, ".plugin")), ".plugin/ is not a manifest location: use root plugin.json");
@@ -66,17 +69,14 @@ test("plugin.json is an Agent Plugins manifest at the root", () => {
   assert.equal(plugin.$schema, `https://agent-plugins.org/schemas/${AGENT_PLUGINS_VERSION}/plugin.schema.json`);
   // The schema is closed; a client reports and drops any other key.
   const allowed = [
-    "$schema", "name", "version", "displayName", "description", "author", "homepage", "repository",
-    "license", "privacyPolicyUrl", "termsOfServiceUrl", "keywords", "extensions",
+    "$schema", "name", "version", "description", "author", "homepage", "repository",
+    "license", "keywords", "extensions",
   ];
   assert.deepEqual(Object.keys(plugin).filter((key) => !allowed.includes(key)), []);
   assert.deepEqual(Object.keys(plugin.author).filter((key) => !["name", "email", "url"].includes(key)), []);
   assert.match(plugin.name, /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/);
   assert.doesNotMatch(plugin.name, /--|\.\./);
   assert.equal(plugin.name, "sheetsdata");
-  assert.equal(plugin.displayName, "SheetsData");
-  assert.equal(plugin.privacyPolicyUrl, "https://sheetsdata.com/privacy");
-  assert.equal(plugin.termsOfServiceUrl, "https://sheetsdata.com/terms");
 });
 
 test("mcp.json is an Agent Plugins MCP file naming the one remote server", () => {

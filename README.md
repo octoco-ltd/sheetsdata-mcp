@@ -58,7 +58,7 @@ You pay for the datasheets your agent reads, not for calls. A datasheet counts o
 
 | Tool | Counts | What it does |
 |------|------:|--------------|
-| `search_parts` | Free | Find parts by part number or keyword across JLCPCB, Mouser and DigiKey, merged by MPN, each with its datasheet status. For stock and price, use `get_part_details` or `check_bom`. |
+| `search_parts` | Free | Find parts by part number or keyword across JLCPCB, Mouser and DigiKey, merged by MPN, with indicative price and stock from each and the datasheet status. |
 | `find_parts` | Free | Find parts that meet numeric specs with units (e.g. Vin ≥ 24 V, Iout ≥ 2 A), package or stock; each constraint reports pass, fail or unknown with its source. |
 | `get_part_details` | Free | A part's key parameters, package, pricing, stock and datasheet status, by MPN or LCSC number. |
 | `check_bom` | Free | Check up to 50 BOM lines, pasted as text (KiCad, CSV, JLCPCB, a plain list) or as lines: lifecycle, stock against quantity, sourcing, and RoHS, REACH, MSL, ECCN and HTS per line; suggests in-stock JLCPCB parts for value-only passives. |
@@ -200,7 +200,7 @@ claude mcp add --transport http sheetsdata https://mcp.sheetsdata.com/mcp
 
 Start Claude Code, run `/mcp`, choose **sheetsdata → Authenticate** and sign in (or run `claude mcp login sheetsdata` from your shell). Add `--scope user` to have SheetsData in every project.
 
-Or install the SheetsData plugin, which adds the same server; Claude Code offers its updates:
+Or install the SheetsData plugin, which adds the same server (run `/plugin marketplace update sheetsdata` for new versions, or turn on auto-update for the marketplace in `/plugin`):
 
 ```
 /plugin marketplace add octoco-ltd/sheetsdata-mcp
@@ -349,7 +349,7 @@ Docs: [Adding MCP servers to Copilot CLI](https://docs.github.com/en/copilot/how
 gemini mcp add --transport http --scope user sheetsdata https://mcp.sheetsdata.com/mcp
 ```
 
-Or install the SheetsData extension, which adds the same server:
+Or install the SheetsData extension (from release 1.6.2), which adds the same server:
 
 ```bash
 gemini extensions install https://github.com/octoco-ltd/sheetsdata-mcp

@@ -22,8 +22,10 @@ archive, whose `gemini-extension.json` is the extension.
 
 The Claude Code plugin needs no publishing step: Claude Code reads
 `.claude-plugin/marketplace.json` and `plugins/sheetsdata/` from the
-default branch, and offers users an update when the plugin's `version`
-changes, which `npm run set-version` does with every release.
+default branch. Users get a new `version` (which `npm run set-version`
+moves with every release) on `/plugin marketplace update`, or by
+themselves once they turn on auto-update for the marketplace; it is off
+by default for marketplaces outside Anthropic's.
 
 ## One-time setup
 
@@ -40,6 +42,9 @@ workflow through GitHub OIDC.
   workflow in the `octoco-ltd` organisation the `io.github.octoco-ltd/*`
   namespace.
 - **GitHub Release**: nothing. The job uses the workflow's own token.
+- **Gemini CLI extension gallery**: add the `gemini-cli-extension` topic
+  to the repository (*About* → ⚙ → *Topics*); the gallery's daily crawl
+  lists only repositories with it. A repository admin does this once.
 
 ## Cutting a release
 

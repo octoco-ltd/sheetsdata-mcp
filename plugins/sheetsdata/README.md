@@ -13,7 +13,7 @@ In Claude Code:
 /plugin install sheetsdata@sheetsdata
 ```
 
-Then sign in: run `/mcp`, choose **plugin:sheetsdata:sheetsdata** and **Authenticate**. A browser tab opens for you to sign in to SheetsData or create a free account. On claude.ai and in Cowork, the server is listed under **Connectors** on the plugin's page; connect it there.
+Then sign in: run `/mcp`, choose **plugin:sheetsdata:sheetsdata** and **Authenticate**. A browser tab opens for you to sign in to SheetsData or create a free account.
 
 ## Use it
 
