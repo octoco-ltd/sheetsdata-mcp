@@ -32,7 +32,13 @@ const PROTOCOL_VERSION = "2025-11-25";
 
 /** "Free", "2¢", or null when the description doesn't open with a price. */
 export function priceFromDescription(description) {
+  // Per-datasheet pricing (the server's text since 21 December 2026).
+  if (/^Free for datasheets already read\b/.test(description)) return "Free¹";
   if (/^Free\b/.test(description)) return "Free";
+  if (/^Included in every plan\b/.test(description)) return "Free";
+  if (/^Counts each datasheet it returns content from\b/.test(description)) return "Its datasheets";
+  if (/^Paid plans include \d+ uploads a month\b/.test(description)) return "Upload²";
+  // Per-call pricing, which the server shows again under PRICING_MODEL=per_call.
   const match = /^Costs (\d+)¢ per call\b/.exec(description);
   return match ? `${match[1]}¢` : null;
 }
