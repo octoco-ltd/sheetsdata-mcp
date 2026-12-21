@@ -100,6 +100,7 @@ Built-in prompts that walk the agent through common hardware tasks:
 | `sheetsdata://workflow` | The recommended tool order for component selection and design validation. |
 | `sheetsdata://tips/datasheet-pitfalls` | The eight most common datasheet reading mistakes: absolute maximum vs recommended, typical vs worst case, thermal derating, logic levels, I2C/SPI gotchas, decoupling, exposed pads, lifecycle. |
 | `sheetsdata://tips/design-review-checklist` | A hardware design review checklist (power, signal interfaces, component selection, firmware), pointing at the tool or prompt for each check. |
+| `sheetsdata://parameters` | Every parameter name `find_parts` accepts, with its unit and how many catalogue parts carry a value for it (JSON). |
 
 ## Pricing
 
