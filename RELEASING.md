@@ -7,13 +7,18 @@ runs on a `vX.Y.Z` tag and:
    the tests, and checks that CHANGELOG.md has the version's section;
 2. **bundle**: builds `sheetsdata-X.Y.Z.mcpb` with the official `mcpb`
    packer (which validates the manifest) and creates the GitHub Release
-   with the CHANGELOG section as its notes and the bundle attached;
+   with the CHANGELOG section as its notes and the bundle and its
+   SHA-256 (`sheetsdata-X.Y.Z.mcpb.sha256`) attached;
 3. **npm**: publishes `@sheetsdata/mcp` with a provenance statement;
 4. **registry**: once npm serves the new version, publishes `server.json`
    to the [MCP Registry](https://registry.modelcontextprotocol.io).
 
 The README's one-click Claude Desktop link points at the latest
 release, so a release without its bundle breaks that install path.
+Keep a second asset beside the bundle: `gemini extensions install` of
+this repo installs a release's only asset as the extension, and a
+`.mcpb` is not one. With two assets it uses the release's source
+archive, whose `gemini-extension.json` is the extension.
 
 The Claude Code plugin needs no publishing step: Claude Code reads
 `.claude-plugin/marketplace.json` and `plugins/sheetsdata/` from the
@@ -100,7 +105,8 @@ npm view @sheetsdata/mcp@X.Y.Z version mcpName
 curl -s "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.octoco-ltd%2Fsheetsdata-mcp/versions/X.Y.Z" | jq .server.version
 ```
 
-The release page should list `sheetsdata-X.Y.Z.mcpb`.
+The release page should list `sheetsdata-X.Y.Z.mcpb` and
+`sheetsdata-X.Y.Z.mcpb.sha256`.
 
 ## Updating pinned tools
 

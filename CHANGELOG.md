@@ -23,6 +23,10 @@ Each release's section becomes its GitHub Release notes (see
   the repository a Gemini CLI extension:
   `gemini extensions install https://github.com/octoco-ltd/sheetsdata-mcp`
   adds the hosted server, and the extension gallery can list it.
+- **Bundle checksum.** Each GitHub Release carries
+  `sheetsdata-X.Y.Z.mcpb.sha256` beside the bundle. This also keeps
+  `gemini extensions install` working: with the bundle as a release's
+  only asset, Gemini CLI tried to install the `.mcpb` as the extension.
 
 ### Fixed
 

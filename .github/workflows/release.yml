@@ -2,7 +2,8 @@ name: Release
 
 # Publishes one version to every distribution channel from its tag:
 #
-#   verify ──┬── bundle    .mcpb built and attached to the GitHub Release
+#   verify ──┬── bundle    .mcpb built and attached, with its SHA-256,
+#            │             to the GitHub Release
 #            └── npm ───── registry    @sheetsdata/mcp, then the MCP
 #                                      Registry entry that points at it
 #
@@ -95,6 +96,12 @@ jobs:
           path: dist/sheetsdata-${{ needs.verify.outputs.version }}.mcpb
           if-no-files-found: error
 
+      # The release carries the bundle and its SHA-256, never the bundle
+      # alone: `gemini extensions install` of this repo installs a
+      # release's only asset as the extension, and fails on the .mcpb
+      # ("Unsupported file extension for extraction"). With two assets it
+      # installs the release's source archive, which holds
+      # gemini-extension.json.
       - name: Create the GitHub Release, or attach the bundle to it
         if: github.ref_type == 'tag'
         env:
@@ -103,13 +110,15 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           asset="dist/sheetsdata-${VERSION}.mcpb"
+          ( cd dist && sha256sum "sheetsdata-${VERSION}.mcpb" > "sheetsdata-${VERSION}.mcpb.sha256" )
+          checksum="${asset}.sha256"
           if gh release view "${TAG}" > /dev/null 2>&1; then
             # A release that already exists keeps its notes; only the
-            # bundle is (re)attached.
-            gh release upload "${TAG}" "${asset}" --clobber
+            # bundle and its checksum are (re)attached.
+            gh release upload "${TAG}" "${asset}" "${checksum}" --clobber
           else
             node scripts/release-notes.mjs "${VERSION}" > "${RUNNER_TEMP}/notes.md"
-            gh release create "${TAG}" "${asset}" --verify-tag --title "${TAG}" --notes-file "${RUNNER_TEMP}/notes.md"
+            gh release create "${TAG}" "${asset}" "${checksum}" --verify-tag --title "${TAG}" --notes-file "${RUNNER_TEMP}/notes.md"
           fi
 
   npm:
