@@ -21,6 +21,17 @@ Each release's section becomes its GitHub Release notes (see
   specification 1.1.0, with a `displayName`, links to the privacy policy
   and terms of service, and the icon at `assets/icon.png`; `mcp.json`
   names the same specification version, as a client requires.
+- **Listings match the hosted server.** `search_parts` no longer claims
+  stock and price from each distributor (results from Mouser carry
+  neither today); it gives each part's datasheet status, and
+  `get_part_details` and `check_bom` give stock and price. The
+  `search_datasheets` example is a question a number can't answer
+  ("LDO stable with ceramic output capacitors"), since numeric limits
+  are the free `find_parts`'s job. `check_design_fit` can also answer
+  INSUFFICIENT_DATA. The README and the Claude Desktop bundle say so.
+- **README:** the Resources table lists `sheetsdata://parameters`, every
+  parameter name `find_parts` accepts. The README no longer says each
+  client's steps were checked on 2026-10-16.
 
 ### Removed
 
