@@ -19,6 +19,10 @@ Each release's section becomes its GitHub Release notes (see
   `plugins/sheetsdata/`, with its own README, and
   `.claude-plugin/marketplace.json` lists it. Its version moves with
   every release, so Claude Code offers the update.
+- **Gemini CLI extension.** `gemini-extension.json` at the root makes
+  the repository a Gemini CLI extension:
+  `gemini extensions install https://github.com/octoco-ltd/sheetsdata-mcp`
+  adds the hosted server, and the extension gallery can list it.
 
 ### Fixed
 

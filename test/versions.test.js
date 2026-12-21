@@ -32,6 +32,7 @@ function fixture(version = "1.2.3", { cliPin = "0.1.38", bundlePin = "0.1.38" } 
     "server.json": { name: "io.github.octoco-ltd/sheetsdata-mcp", version, packages: [{ identifier: "@sheetsdata/mcp", version }] },
     "plugin.json": { name: "sheetsdata", version },
     "plugins/sheetsdata/.claude-plugin/plugin.json": { name: "sheetsdata", version },
+    "gemini-extension.json": { name: "sheetsdata", version },
     "bundle/package.json": { name: "sheetsdata-mcp-bundle-runtime", version, dependencies: { "mcp-remote": bundlePin } },
     "bundle/package-lock.json": lock("sheetsdata-mcp-bundle-runtime"),
   };
@@ -148,7 +149,7 @@ test("set: a missing field aborts before any file is written", (t) => {
 
 test("the table covers each version-carrying file the release ships", () => {
   const files = new Set(VERSION_FIELDS.map((f) => f.file));
-  for (const file of ["package.json", "package-lock.json", "manifest.json", "server.json", "plugin.json", "plugins/sheetsdata/.claude-plugin/plugin.json", "bundle/package.json", "bundle/package-lock.json"]) {
+  for (const file of ["package.json", "package-lock.json", "manifest.json", "server.json", "plugin.json", "plugins/sheetsdata/.claude-plugin/plugin.json", "gemini-extension.json", "bundle/package.json", "bundle/package-lock.json"]) {
     assert.ok(files.has(file), `${file} is missing from VERSION_FIELDS`);
   }
   assert.deepEqual(VERSION_FIELDS[0], { file: "package.json", path: ["version"] });

@@ -44,8 +44,8 @@ npm ci
 
 # Every version field moves together (package.json and its lockfile,
 # manifest.json, server.json, plugin.json, the Claude Code plugin's
-# plugins/sheetsdata/.claude-plugin/plugin.json, bundle/package.json and
-# its lockfile). Don't edit them by hand or with sed: the lockfiles also
+# plugins/sheetsdata/.claude-plugin/plugin.json, gemini-extension.json,
+# bundle/package.json and its lockfile). Don't edit them by hand or with sed: the lockfiles also
 # hold dependency versions.
 npm run set-version -- X.Y.Z
 

@@ -47,6 +47,9 @@ export const VERSION_FIELDS = [
   // Claude Code plugin, listed by .claude-plugin/marketplace.json. Claude
   // Code offers an update only when this version changes.
   { file: "plugins/sheetsdata/.claude-plugin/plugin.json", path: ["version"] },
+  // Gemini CLI extension: shown in the CLI and the gallery, and meant to
+  // match the release tag.
+  { file: "gemini-extension.json", path: ["version"] },
   // The bundle's runtime package: not published, kept aligned for bookkeeping.
   { file: "bundle/package.json", path: ["version"] },
   { file: "bundle/package-lock.json", path: ["version"] },

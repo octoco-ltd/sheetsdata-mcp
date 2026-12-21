@@ -41,7 +41,7 @@ jobs:
           node -e "
             const fs = require('node:fs');
             const files = [
-              'package.json', 'manifest.json', 'plugin.json', 'mcp.json', 'server.json',
+              'package.json', 'manifest.json', 'plugin.json', 'mcp.json', 'server.json', 'gemini-extension.json',
               '.claude-plugin/marketplace.json', 'plugins/sheetsdata/.claude-plugin/plugin.json', 'plugins/sheetsdata/.mcp.json',
             ];
             for (const f of files) {

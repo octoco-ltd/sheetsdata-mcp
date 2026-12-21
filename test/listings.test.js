@@ -152,10 +152,30 @@ test("the Claude Code plugin has what Anthropic's directory requires", () => {
   assert.ok(words >= 40, `${CLAUDE_PLUGIN}/README.md has ${words} words outside code blocks`);
 });
 
+// The Gemini CLI gallery indexes a public repo with the
+// gemini-cli-extension topic and gemini-extension.json at its root.
+// Gemini CLI requires name and version, and a name of letters, digits
+// and dashes. httpUrl is Streamable HTTP in every Gemini CLI version
+// (`url` meant SSE before `type` existed); `gemini extensions validate`
+// warns that it is deprecated, and still passes.
+test("gemini-extension.json is a Gemini CLI extension for the remote server", () => {
+  const extension = readJson("gemini-extension.json");
+  assert.equal(extension.name, "sheetsdata");
+  assert.match(extension.name, /^[a-zA-Z0-9-]+$/);
+  assert.ok(extension.version, "gemini-extension.json needs a version");
+  assert.deepEqual(extension.mcpServers, { sheetsdata: { httpUrl: "https://mcp.sheetsdata.com/mcp" } });
+  // Gemini CLI loads these from an extension's root; the repo root is the
+  // extension, so none may appear by accident.
+  for (const path of ["GEMINI.md", "commands", "skills", "agents", "hooks", "policies"]) {
+    assert.ok(!existsSync(join(REPO_ROOT, path)), `${path} at the root would load into every Gemini CLI session`);
+  }
+});
+
 test("every listing points at the same server URL", () => {
   const url = "https://mcp.sheetsdata.com/mcp";
   assert.equal(readJson("mcp.json").mcpServers.sheetsdata.url, url);
   assert.equal(readJson(`${CLAUDE_PLUGIN}/.mcp.json`).mcpServers.sheetsdata.url, url);
+  assert.equal(readJson("gemini-extension.json").mcpServers.sheetsdata.httpUrl, url);
   assert.deepEqual(
     readJson("server.json").remotes.map((r) => r.url),
     [url],

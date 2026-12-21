@@ -13,7 +13,7 @@ Server URL:  https://mcp.sheetsdata.com/mcp   (Streamable HTTP)
 Sign-in:     MCP OAuth (browser), or an API key as "Authorization: Bearer <key>"
 ```
 
-This repository holds the install configs, the [`@sheetsdata/mcp`](https://www.npmjs.com/package/@sheetsdata/mcp) stdio proxy for clients that only start local servers, the Claude Desktop bundle and the [Claude Code plugin](plugins/sheetsdata). The server itself is a hosted service.
+This repository holds the install configs, the [`@sheetsdata/mcp`](https://www.npmjs.com/package/@sheetsdata/mcp) stdio proxy for clients that only start local servers, the Claude Desktop bundle, the [Claude Code plugin](plugins/sheetsdata) and the Gemini CLI extension. The server itself is a hosted service.
 
 <p align="center">
   <a href="https://sheetsdata.com/signup">Create a free account</a> &nbsp;·&nbsp;
@@ -349,6 +349,12 @@ Docs: [Adding MCP servers to Copilot CLI](https://docs.github.com/en/copilot/how
 gemini mcp add --transport http --scope user sheetsdata https://mcp.sheetsdata.com/mcp
 ```
 
+Or install the SheetsData extension, which adds the same server:
+
+```bash
+gemini extensions install https://github.com/octoco-ltd/sheetsdata-mcp
+```
+
 Start Gemini CLI, run `/mcp auth sheetsdata` and sign in.
 
 <details>
@@ -360,7 +366,7 @@ gemini mcp add --transport http --scope user \
   sheetsdata https://mcp.sheetsdata.com/mcp
 ```
 
-Editing `~/.gemini/settings.json` by hand? Use `"httpUrl"` for the address; `"url"` means the older SSE transport.
+Editing `~/.gemini/settings.json` by hand? Give the entry `"type": "http"` with the `"url"`, as `gemini mcp add` does; older versions of Gemini CLI need `"httpUrl"` instead.
 </details>
 
 Docs: [Gemini CLI MCP servers](https://geminicli.com/docs/tools/mcp-server)
