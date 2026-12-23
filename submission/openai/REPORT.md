@@ -65,7 +65,6 @@ Sources:
 - [S5] https://developers.openai.com/plugins/build/auth (OAuth)
 - [S6] https://agent-plugins.org/schemas/1.0.0/ and https://agent-plugins.org/schemas/1.1.0/ (JSON schemas)
 
-The older `apps-sdk/...` URLs now redirect to these pages.
 
 **(a) Package format.** It's a ZIP of one plugin.
 - Agent Plugins layout: `plugin.json` at the ZIP root with `"$schema":
@@ -146,9 +145,8 @@ The older `apps-sdk/...` URLs now redirect to these pages.
 - A plugin may say a feature isn't on the user's plan, and link to an informational page, never a checkout.
 
 **(k) Official validator.** None is published. The portal validates on upload and reports the codes in [S2].
-`validate_package.py` checks those codes offline, plus the JSON schema shape [S6]. A test with nine planted
-faults (too-long name, a 4th prompt, an `@` mention, low contrast, `test_credentials`, 4 positive cases, an
-HTTP token URL, a client secret) caught all nine.
+`validate_package.py` checks those codes offline, plus the JSON schema shape [S6]. In a one-off manual check
+(not committed), a copy with nine planted faults failed on all nine.
 
 ## 2. The package, and every portal field
 
@@ -241,25 +239,20 @@ CI. Searches for `CLOUDFLARE_*`, `CF_API*`, `wrangler` and `flarectl` found noth
   exists in SheetsData.
 - The private repo records that the ChatGPT reviewer login was created on 23 December:
   `docs/design/directory-listings-2026-12-20.md` ("Reviewer accounts") and `PLAN-IN-PROGRESS.md` §1.3.
-  - It's an email-and-password login with no MFA.
-  - It owns its own Enterprise org (slug prefix `octoco-`, so reports and lifecycle emails skip it), with
-    unlimited datasheets, no spend cap, and it never bills.
-  - Its plaintext password is in the owner's macOS keychain, under the service name given in that doc.
+  It's an email-and-password login with no MFA, on its own organisation that does not bill. Where its
+  password is kept is recorded in that doc.
 - **Not verified from here**: this session has no production database or Supabase access, and logging in to
   test it was out of scope. Before submitting, sign in once at https://sheetsdata.com/login, then run the five
   positive cases from ChatGPT on it.
 
-If it doesn't exist:
-1. Sign up at https://sheetsdata.com/signup with the address, and confirm the email once.
-2. Create its own org (`uv run python -m sheetsdata.manage create-org --name … --slug octoco-chatgpt-review`), or
-   use the org the signup made.
-3. Run `uv run python -m sheetsdata.manage set-plan --org-slug <slug> --plan enterprise`.
-4. Store the password in the keychain under the documented service name.
+If it doesn't exist: sign up at https://sheetsdata.com/signup with the address and confirm the email once,
+then set its organisation up as the private doc describes for the Claude reviewer account (the admin commands
+are in the private repo's `AGENTS.md`), and store the password where that doc says.
 
 Review details:
 - Login URL: https://sheetsdata.com/login
 - Username: the reviewer address
-- Password: from the keychain
+- Password: from where the private doc says it is kept
 - Instructions: "Add the plugin, click Connect, sign in with the email and password above, and approve access.
   No MFA or email code is needed."
 
@@ -273,18 +266,18 @@ from `src/sheetsdata/server/tools/definitions.py` and were confirmed on the live
 |---|---|---|
 | `search_parts` | true / false / true | Looks up public distributor listings (JLCPCB, Mouser, DigiKey) for any part number or keyword and returns them; it writes nothing. |
 | `find_parts` | true / false / true | Filters the public parts catalogue by the given limits and returns matches with pass/fail/unknown per limit; it writes nothing and covers any manufacturer. |
-| `get_part_details` | true / false / true | Returns one public part's parameters, stock and datasheet status. With `prefetch_datasheet` it also queues that datasheet's reading, which only adds a cached document and counts it toward the monthly datasheet usage. |
+| `get_part_details` | true / false / true | Returns one public part's parameters, stock and datasheet status. With `prefetch_datasheet` it also queues that datasheet's reading (additive: a cached copy, nothing deleted, overwritten or sent), which counts toward the monthly datasheet usage (metered usage, not a purchase). |
 | `check_bom` | true / false / true | Checks the pasted lines against public lifecycle, stock and compliance data and returns findings; it changes nothing the user owns. |
-| `prefetch_datasheets` | false / false / true | Queues up to 20 public datasheets for reading, which is queued work, so it is not read-only. It is additive: nothing is deleted, overwritten or sent. |
+| `prefetch_datasheets` | false / false / true | Queues up to 20 public datasheets for reading, which is queued work, so it is not read-only. It is additive: nothing is deleted, overwritten or sent. A datasheet it starts counts toward the monthly datasheet usage (metered usage, not a purchase). |
 | `check_extraction_status` | true / false / true | Reports the progress of datasheet readings; it changes nothing. |
-| `read_datasheet` | true / false / true | Returns sections of a datasheet as text and tables, with page citations. A datasheet not read before is fetched and read once on first request; that only adds a cached copy and is never destructive. |
-| `search_datasheets` | true / false / true | Searches the text of datasheets already read and returns excerpts; it changes nothing. |
-| `compare_parts` | true / false / true | Compares 2-5 public parts side by side from their parameters and datasheet summaries; it changes nothing the user owns. |
-| `check_design_fit` | true / false / true | Compares the given operating conditions with the part's datasheet ratings and returns a verdict per condition; it changes nothing the user owns. |
-| `analyze_image` | true / false / true | Reads values off a figure in a datasheet SheetsData already holds; it changes nothing. |
-| `find_alternative` | true / false / true | Ranks public substitutes for one part by spec, package and stock; it changes nothing the user owns. |
+| `read_datasheet` | true / false / true | Returns sections of a public datasheet, or one of the organisation's private uploads, as text and tables with page citations. If that datasheet has not been read yet, the call also queues its reading (additive: it adds a cached copy, never deletes, overwrites or sends anything), and a datasheet it returns or starts counts toward the organisation's monthly datasheet usage (metered usage, not a purchase). |
+| `search_datasheets` | true / false / true | Searches the text of datasheets already read, public ones and the organisation's private uploads, and returns excerpts; it changes nothing and never counts toward datasheet usage. |
+| `compare_parts` | true / false / true | Compares 2-5 public parts side by side from their parameters and datasheet summaries. If that datasheet has not been read yet, the call also queues its reading (additive: it adds a cached copy, never deletes, overwrites or sends anything), and a datasheet it returns or starts counts toward the organisation's monthly datasheet usage (metered usage, not a purchase). |
+| `check_design_fit` | true / false / true | Compares the given operating conditions with the part's datasheet ratings and returns a verdict per condition. If that datasheet has not been read yet, the call also queues its reading (additive: it adds a cached copy, never deletes, overwrites or sends anything), and a datasheet it returns or starts counts toward the organisation's monthly datasheet usage (metered usage, not a purchase). |
+| `analyze_image` | true / false / true | Reads values off a figure in a datasheet SheetsData already holds. That datasheet counts toward the organisation's monthly datasheet usage (metered usage, not a purchase); nothing is written, deleted or sent. |
+| `find_alternative` | true / false / true | Ranks public substitutes for one part by spec, package and stock. If that datasheet has not been read yet, the call also queues its reading (additive: it adds a cached copy, never deletes, overwrites or sends anything), and a datasheet it returns or starts counts toward the organisation's monthly datasheet usage (metered usage, not a purchase). |
 
-Open-world for all of them: the tools cover any public part or datasheet from any manufacturer and fetch public
+These follow the justifications the owner approved on 23 December (private repo, `docs/design/directory-listings-2026-12-20.md`, "Tool annotations"). Open-world for all of them: the tools cover any public part or datasheet from any manufacturer and fetch public
 datasheets from the web, not a bounded private workspace.
 
 Not offered to ChatGPT, for other directories only:
