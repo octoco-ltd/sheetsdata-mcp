@@ -12,6 +12,17 @@ Each release's section becomes its GitHub Release notes (see
 
 ## [Unreleased]
 
+### Changed
+
+- **Claude starts from its connector directory.** SheetsData is listed
+  in Claude's connector directory, so the README's one-click installs
+  and its Claude section now lead with
+  [Add to Claude](https://claude.ai/directory/connectors/sheetsdata):
+  click **Connect** and sign in, on claude.ai or in the desktop and
+  mobile apps. The custom connector steps stay as the fallback for
+  Team and Enterprise organizations whose admin hasn't enabled
+  directory connectors.
+
 ## [1.7.0] - 2026-12-23
 
 ### Added
