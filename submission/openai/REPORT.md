@@ -65,7 +65,6 @@ Sources:
 - [S5] https://developers.openai.com/plugins/build/auth (OAuth)
 - [S6] https://agent-plugins.org/schemas/1.0.0/ and https://agent-plugins.org/schemas/1.1.0/ (JSON schemas)
 
-
 **(a) Package format.** It's a ZIP of one plugin.
 - Agent Plugins layout: `plugin.json` at the ZIP root with `"$schema":
   "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"`, plus `mcp.json`, `skills/<name>/SKILL.md` and
@@ -272,10 +271,10 @@ from `src/sheetsdata/server/tools/definitions.py` and were confirmed on the live
 | `check_extraction_status` | true / false / true | Reports the progress of datasheet readings; it changes nothing. |
 | `read_datasheet` | true / false / true | Returns sections of a public datasheet, or one of the organisation's private uploads, as text and tables with page citations. If that datasheet has not been read yet, the call also queues its reading (additive: it adds a cached copy, never deletes, overwrites or sends anything), and a datasheet it returns or starts counts toward the organisation's monthly datasheet usage (metered usage, not a purchase). |
 | `search_datasheets` | true / false / true | Searches the text of datasheets already read, public ones and the organisation's private uploads, and returns excerpts; it changes nothing and never counts toward datasheet usage. |
-| `compare_parts` | true / false / true | Compares 2-5 public parts side by side from their parameters and datasheet summaries. If that datasheet has not been read yet, the call also queues its reading (additive: it adds a cached copy, never deletes, overwrites or sends anything), and a datasheet it returns or starts counts toward the organisation's monthly datasheet usage (metered usage, not a purchase). |
+| `compare_parts` | true / false / true | Compares 2-5 public parts side by side from their parameters and datasheet summaries. A datasheet not read yet is queued for reading (additive: it adds a cached copy, never deletes, overwrites or sends anything), and a datasheet it returns or starts counts toward the organisation's monthly datasheet usage (metered usage, not a purchase). |
 | `check_design_fit` | true / false / true | Compares the given operating conditions with the part's datasheet ratings and returns a verdict per condition. If that datasheet has not been read yet, the call also queues its reading (additive: it adds a cached copy, never deletes, overwrites or sends anything), and a datasheet it returns or starts counts toward the organisation's monthly datasheet usage (metered usage, not a purchase). |
 | `analyze_image` | true / false / true | Reads values off a figure in a datasheet SheetsData already holds. That datasheet counts toward the organisation's monthly datasheet usage (metered usage, not a purchase); nothing is written, deleted or sent. |
-| `find_alternative` | true / false / true | Ranks public substitutes for one part by spec, package and stock. If that datasheet has not been read yet, the call also queues its reading (additive: it adds a cached copy, never deletes, overwrites or sends anything), and a datasheet it returns or starts counts toward the organisation's monthly datasheet usage (metered usage, not a purchase). |
+| `find_alternative` | true / false / true | Ranks public substitutes for one part by spec, package and stock. A datasheet not read yet is queued for reading (additive: it adds a cached copy, never deletes, overwrites or sends anything), and a datasheet it returns or starts counts toward the organisation's monthly datasheet usage (metered usage, not a purchase). |
 
 These follow the justifications the owner approved on 23 December (private repo, `docs/design/directory-listings-2026-12-20.md`, "Tool annotations"). Open-world for all of them: the tools cover any public part or datasheet from any manufacturer and fetch public
 datasheets from the web, not a bounded private workspace.
