@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "sheetsdata": {
+      "type": "streamable-http",
+      "url": "https://mcp.sheetsdata.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://mcp.sheetsdata.com/authorize",
+            "tokenUrl": "https://mcp.sheetsdata.com/token",
+            "registrationUrl": "https://mcp.sheetsdata.com/register",
+            "client": { "mode": "dcr" },
+            "resource": "https://mcp.sheetsdata.com/mcp",
+            "baseScopes": ["mcp:tools"]
+          }
+        }
+      }
+    }
+  }
+}

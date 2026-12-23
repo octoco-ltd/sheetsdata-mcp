@@ -1,0 +1,107 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sheetsdata",
+  "version": "1.0.0",
+  "description": "Electronic component datasheets for AI assistants: pinouts, ratings, specs and package data from manufacturer datasheets, with part search and design checks.",
+  "author": {
+    "name": "Octoco Consulting (PTY) LTD",
+    "email": "support@sheetsdata.com",
+    "url": "https://sheetsdata.com"
+  },
+  "homepage": "https://sheetsdata.com",
+  "keywords": [
+    "electronics",
+    "datasheets",
+    "components",
+    "hardware",
+    "pcb",
+    "bom"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "SheetsData Datasheets",
+        "shortDescription": "Component datasheets and specs",
+        "longDescription": "SheetsData gives your assistant the contents of electronic component datasheets, so it stops guessing pin numbers and ratings. Ask about a part by its manufacturer part number and the assistant reads the section it needs (pinout, electrical characteristics, absolute maximum ratings, package, or any other heading) as text and tables from the manufacturer's datasheet.\n\nIt can also find parts by specification across JLCPCB, Mouser and DigiKey (\"buck converters with Vin ≥ 24 V and Iout ≥ 2 A\"), with each constraint marked pass, fail or unknown and where the number came from; compare parts side by side; suggest second sources; check a bill of materials for lifecycle, stock and single-source risk; and check operating conditions against a part's ratings, quoting the datasheet row it used. A condition it cannot find a limit for is reported as unmatched, never as a pass.\n\nA datasheet nobody has asked for yet takes a few minutes to read the first time; after that it is ready for everyone. Answers can be wrong, so check critical values against the datasheet the answer cites.\n\nYou need a SheetsData account. ChatGPT asks you to sign in the first time it uses a tool.",
+        "developerName": "Octoco Consulting",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read datasheet sections",
+          "Find parts by specification",
+          "Compare parts",
+          "Suggest alternative parts",
+          "Check a bill of materials",
+          "Check operating conditions against ratings"
+        ],
+        "websiteURL": "https://sheetsdata.com",
+        "supportURL": "https://sheetsdata.com/contact",
+        "privacyPolicyURL": "https://sheetsdata.com/privacy",
+        "termsOfServiceURL": "https://sheetsdata.com/terms",
+        "defaultPrompt": [
+          "Is the TPS54302 fine with 24 V in and 2.5 A out?",
+          "Find buck converters that take 24 V in and give at least 2 A, in stock at JLCPCB.",
+          "What I2C addresses does the BME280 support, and how do I choose between them?"
+        ],
+        "brandColor": "#059669",
+        "brandColorDark": "#10B981",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Check operating conditions against a part's datasheet ratings",
+              "prompt": "Is the TPS54302 fine with 24 V in and 2.5 A out?",
+              "tools_triggered": "check_design_fit",
+              "expected_behavior": "An overall verdict of WARNING, with a result for each condition and the datasheet row it used. The 24 V input passes: it is inside the TPS54302's 4.5-28 V recommended input range. The 2.5 A output is not a clean pass: it is above 80% of the part's 3 A rating (the default 20% derating margin), or, if no current limit is matched, it is listed as unmatched. No condition is reported as passing without a datasheet limit."
+            },
+            {
+              "description": "Find parts by specification, in stock at one distributor",
+              "prompt": "Find buck converters that take 24 V in and give at least 2 A, in stock at JLCPCB.",
+              "tools_triggered": "find_parts",
+              "expected_behavior": "A short list of buck converter part numbers that JLCPCB lists with stock, each with its JLCPCB (LCSC) part number and stock, and each constraint (input voltage of at least 24 V, output current of at least 2 A) marked pass, fail or unknown with the value found and where it came from."
+            },
+            {
+              "description": "Answer an interface question from the datasheet",
+              "prompt": "What I2C addresses does the BME280 support, and how do I choose between them?",
+              "tools_triggered": "read_datasheet",
+              "expected_behavior": "From the BME280 datasheet: the 7-bit I2C address is 0x76 when the SDO pin is connected to GND and 0x77 when SDO is connected to VDDIO, so the address is chosen by wiring SDO, which must not be left floating. The answer cites the datasheet."
+            },
+            {
+              "description": "Check a bill of materials",
+              "prompt": "Check this BOM: TPS54302 x10, LM2596S-5.0 x5",
+              "tools_triggered": "check_bom",
+              "expected_behavior": "One row per line with lifecycle status, stock by distributor and any risks (for example obsolete or not recommended for new designs, stock shortfall, single source)."
+            },
+            {
+              "description": "Suggest alternative parts",
+              "prompt": "What are some alternatives to the AMS1117-3.3?",
+              "tools_triggered": "find_alternative",
+              "expected_behavior": "A list of alternative 3.3 V linear regulators, each with manufacturer, package, how it matches the original (output voltage, current, package) and stock where known."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unrelated request: the plugin should not be called; ChatGPT answers on its own or says it cannot help.",
+              "prompt": "What's the weather in Cape Town?"
+            },
+            {
+              "description": "A component value is not a part number: the plugin refuses to guess a part and asks for a manufacturer part number (or offers to search by value) instead of returning a pinout.",
+              "prompt": "Pinout of 100nF"
+            },
+            {
+              "description": "Creative writing with no part to look up: the plugin should not be called.",
+              "prompt": "Write me a poem about capacitors."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "SheetsData does not sell anything in ChatGPT. Users sign in to an existing SheetsData account."
+      },
+      "publication": {
+        "release_notes": "First release in the ChatGPT directory: read datasheet sections by part number, find parts by specification, compare parts, suggest alternatives, and check bills of materials and operating conditions against datasheet ratings."
+      }
+    }
+  }
+}
