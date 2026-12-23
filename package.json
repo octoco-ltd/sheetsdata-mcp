@@ -1,6 +1,6 @@
 {
   "name": "@sheetsdata/mcp",
-  "version": "1.6.2",
+  "version": "1.7.0",
   "mcpName": "io.github.octoco-ltd/sheetsdata-mcp",
   "description": "SheetsData — electronic component datasheets for AI agents: pinouts, specs, package info and design checks. Stdio proxy to the hosted MCP server; sign in with OAuth 2.1 or an API key.",
   "keywords": [

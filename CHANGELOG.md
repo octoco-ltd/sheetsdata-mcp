@@ -12,6 +12,8 @@ Each release's section becomes its GitHub Release notes (see
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-23
+
 ### Added
 
 - **Claude Code plugin.** `/plugin marketplace add octoco-ltd/sheetsdata-mcp`,
