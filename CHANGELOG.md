@@ -12,6 +12,15 @@ Each release's section becomes its GitHub Release notes (see
 
 ## [Unreleased]
 
+### Added
+
+- **A skill in the Claude Code plugin.** `datasheet-lookup` tells Claude
+  when to look a part up and how to answer from its datasheet: read only
+  the section that answers the question, quote values with their units
+  and conditions, link the datasheet, and never fill a gap from memory.
+  It is instructions only; the plugin still runs nothing on your
+  computer.
+
 ### Changed
 
 - **Claude starts from its connector directory.** SheetsData is listed
