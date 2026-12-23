@@ -24,12 +24,12 @@
       ]
     }
   ],
-  "version": "1.6.2",
+  "version": "1.7.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@sheetsdata/mcp",
-      "version": "1.6.2",
+      "version": "1.7.0",
       "transport": {
         "type": "stdio"
       },
