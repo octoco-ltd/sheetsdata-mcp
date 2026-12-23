@@ -5,14 +5,16 @@
  *   node scripts/check-live.mjs [url]
  *
  * The hosted server is the source of truth for the tools, prompts and
- * resources the listings name, and for each tool's per-call price, which
- * its description starts with ("Free." or "Costs 2¢ per call."). This
+ * resources the listings name, and for what each tool costs, which its
+ * description starts with ("Free: …", "Counts each datasheet it returns
+ * content from …", or "Costs 2¢ per call." under per-call pricing). This
  * reads them with the calls a client makes before signing in
  * (`initialize`, then `tools/list`, `prompts/list` and
  * `resources/list`; no tool is called) and reports tool names that
  * differ from manifest.json's, prompt and resource names that differ
- * from the server card's (.well-known/mcp/server-card.json), and prices that differ from the README's Tools
- * table. Descriptions are not compared: the listings paraphrase them.
+ * from the README's Prompts and Resources tables, and prices that differ
+ * from the README's Tools table. Descriptions are not compared: the
+ * listings paraphrase them.
  *
  * test/listings.test.js keeps the repo's listings consistent with each
  * other; this keeps them consistent with the server. It needs the
@@ -30,7 +32,7 @@ const MCP_URL = "https://mcp.sheetsdata.com/mcp";
 // on a newer revision still negotiates this one.
 const PROTOCOL_VERSION = "2025-11-25";
 
-/** "Free", "2¢", or null when the description doesn't open with a price. */
+/** "Free", "Free¹", "Its datasheets", "Upload²", "2¢", or null when the description doesn't open with a cost. */
 export function priceFromDescription(description) {
   // Per-datasheet pricing (the server's text since 21 December 2026).
   if (/^Free for datasheets already read\b/.test(description)) return "Free¹";
@@ -41,6 +43,20 @@ export function priceFromDescription(description) {
   // Per-call pricing, which the server shows again under PRICING_MODEL=per_call.
   const match = /^Costs (\d+)¢ per call\b/.exec(description);
   return match ? `${match[1]}¢` : null;
+}
+
+/** The backticked first-column names of the table under README's `## heading`. */
+export function readmeTableNames(readme, heading) {
+  const lines = readme.split(/\r?\n/);
+  const start = lines.indexOf(`## ${heading}`);
+  const names = [];
+  if (start === -1) return names;
+  for (const line of lines.slice(start + 1)) {
+    if (line.startsWith("## ")) break;
+    const match = /^\| `([^`]+)` \|/.exec(line);
+    if (match) names.push(match[1]);
+  }
+  return names;
 }
 
 /** name → price from the README's `## Tools` table rows (| `name` | price | ... |). */
@@ -59,12 +75,12 @@ export function readmePrices(readme) {
 
 export function readRepoListings(root = REPO_ROOT) {
   const readJson = (file) => JSON.parse(readFileSync(join(root, file), "utf8"));
-  const card = readJson(".well-known/mcp/server-card.json");
+  const readme = readFileSync(join(root, "README.md"), "utf8");
   return {
     tools: readJson("manifest.json").tools.map((t) => t.name),
-    prices: readmePrices(readFileSync(join(root, "README.md"), "utf8")),
-    prompts: card.prompts,
-    resources: card.resources,
+    prices: readmePrices(readme),
+    prompts: readmeTableNames(readme, "Prompts"),
+    resources: readmeTableNames(readme, "Resources"),
   };
 }
 

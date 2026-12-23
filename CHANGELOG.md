@@ -1,7 +1,8 @@
 # Changelog
 
 User-facing changes to the `@sheetsdata/mcp` npm package, the Claude
-Desktop bundle (`.mcpb`) and the MCP Registry entry. The format follows
+Desktop bundle (`.mcpb`), the MCP Registry entry, and the plugin and
+extension manifests in this repository. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions
 follow [Semantic Versioning](https://semver.org/).
 
@@ -10,6 +11,68 @@ Each release's section becomes its GitHub Release notes (see
 [releases page](https://github.com/octoco-ltd/sheetsdata-mcp/releases).
 
 ## [Unreleased]
+
+### Added
+
+- **Claude Code plugin.** `/plugin marketplace add octoco-ltd/sheetsdata-mcp`,
+  then `/plugin install sheetsdata@sheetsdata`, adds the hosted server
+  (`"type": "http"`) with OAuth sign-in. The plugin is in
+  `plugins/sheetsdata/`, with its own README, and
+  `.claude-plugin/marketplace.json` lists it. Its version moves with
+  every release; Claude Code installs it on `claude plugin update
+  sheetsdata@sheetsdata` (or *Update* in `/plugin` → *Marketplaces*), or
+  by itself once the user turns on auto-update for the marketplace,
+  which is off by default for marketplaces outside Anthropic's.
+- **Gemini CLI extension.** `gemini-extension.json` at the root makes
+  the repository a Gemini CLI extension:
+  `gemini extensions install https://github.com/octoco-ltd/sheetsdata-mcp`
+  adds the hosted server. The extension gallery lists repositories
+  with the `gemini-cli-extension` topic, which is a one-time step in
+  RELEASING.md. A hand-edited `~/.gemini/settings.json` entry takes
+  `"type": "http"` with `"url"`; older Gemini CLI versions need
+  `"httpUrl"`, which is what `gemini-extension.json` uses.
+- **Bundle checksum.** Each GitHub Release carries
+  `sheetsdata-X.Y.Z.mcpb.sha256` beside the bundle. This is what makes
+  `gemini extensions install` work from this release on: with the bundle
+  as a release's only asset, Gemini CLI tries to install the `.mcpb` as
+  the extension, reports an error and offers to clone the default branch
+  instead.
+
+### Removed
+
+- **`.well-known/mcp/server-card.json`.** The repository's own server
+  card used a home-made shape (top-level `transport`, `authentication`
+  and tool lists) that matches neither the MCP Server Card schema nor
+  the card the hosted server serves. (The servers named "transport" and
+  "authentication" in directory listings came from the old `mcp.json`,
+  fixed in 1.6.1.) No host serves a file from this repository at `/.well-known/`; the
+  hosted server serves its own card at
+  `https://mcp.sheetsdata.com/mcp/server-card`. The README's Prompts and
+  Resources tables are now the lists `npm run check-live` compares with
+  the server.
+
+### Fixed
+
+- **Agent Plugins manifest location.** The plugin manifest is now
+  `plugin.json` at the repository root, where the Agent Plugins
+  specification requires it and where plugin directories look for it.
+  It was in `.plugin/plugin.json`, which the specification does not
+  name (OpenHands still reads it; others found no manifest). It targets
+  specification 1.0.0, the version Codex, Hermes and OpenHands accept
+  (a client rejects a version it does not support); `mcp.json` names
+  the same specification version, as a client requires.
+  `assets/icon.png` is the icon location specification 1.1.0 adds, for
+  clients that move to it; under 1.0.0 nothing reads it.
+- **Listings match the hosted server.** The `search_datasheets` example is a question a number can't answer
+  ("LDO stable with ceramic output capacitors"), since numeric limits
+  are the free `find_parts`'s job. `check_design_fit` can also answer
+  INSUFFICIENT_DATA. The README and the Claude Desktop bundle say so.
+  The README's `search_datasheets` row says Free, as the server does
+  (searching never counts a datasheet).
+- **README** no longer says each client's steps were checked on
+  2026-10-16.
+- **npm description** opens with the product name and carries the MCP
+  Registry description, and says OAuth 2.1 (it said OAuth 2.0).
 
 ## [1.6.2] - 2026-12-21
 

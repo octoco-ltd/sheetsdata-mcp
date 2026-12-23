@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sheetsdata": {
+      "type": "http",
+      "url": "https://mcp.sheetsdata.com/mcp"
+    }
+  }
+}

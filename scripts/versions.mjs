@@ -41,8 +41,15 @@ export const VERSION_FIELDS = [
   // MCP Registry entry: the server's version and the npm package it points at.
   { file: "server.json", path: ["version"] },
   { file: "server.json", path: ["packages", 0, "version"] },
-  // Agent Plugins (Open Plugins) manifest; mcp.json beside it carries no version.
-  { file: ".plugin/plugin.json", path: ["version"] },
+  // Agent Plugins manifest, at the repo root as the spec requires; mcp.json
+  // beside it carries no version.
+  { file: "plugin.json", path: ["version"] },
+  // Claude Code plugin, listed by .claude-plugin/marketplace.json. Claude
+  // Code offers an update only when this version changes.
+  { file: "plugins/sheetsdata/.claude-plugin/plugin.json", path: ["version"] },
+  // Gemini CLI extension: shown in the CLI and the gallery, and meant to
+  // match the release tag.
+  { file: "gemini-extension.json", path: ["version"] },
   // The bundle's runtime package: not published, kept aligned for bookkeeping.
   { file: "bundle/package.json", path: ["version"] },
   { file: "bundle/package-lock.json", path: ["version"] },

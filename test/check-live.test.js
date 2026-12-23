@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parityProblems, priceFromDescription, readmePrices, readRepoListings } from "../scripts/check-live.mjs";
+import { parityProblems, priceFromDescription, readmePrices, readmeTableNames, readRepoListings } from "../scripts/check-live.mjs";
 
 test("priceFromDescription reads the price a tool description opens with", () => {
   assert.equal(priceFromDescription("Free. Start here."), "Free");
@@ -40,6 +40,24 @@ test("readmePrices reads only the Tools table", () => {
     ["search_parts", "Free"],
     ["read_datasheet", "2¢"],
   ]);
+});
+
+test("readmeTableNames reads one section's first column, and nothing for a missing one", () => {
+  const readme = [
+    "## Prompts",
+    "",
+    "| Prompt | What it does |",
+    "|--------|--------------|",
+    "| `bom-review` | Review a BOM. |",
+    "",
+    "## Resources",
+    "",
+    "| `sheetsdata://workflow` | The workflow. |",
+    "| `sheetsdata://parameters` | The parameters. |",
+  ].join("\n");
+  assert.deepEqual(readmeTableNames(readme, "Prompts"), ["bom-review"]);
+  assert.deepEqual(readmeTableNames(readme, "Resources"), ["sheetsdata://workflow", "sheetsdata://parameters"]);
+  assert.deepEqual(readmeTableNames(readme, "Tools"), []);
 });
 
 const repo = {

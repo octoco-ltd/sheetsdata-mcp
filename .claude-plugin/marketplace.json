@@ -1,0 +1,17 @@
+{
+  "name": "sheetsdata",
+  "description": "SheetsData's plugin for Claude Code: electronic component datasheets for AI agents.",
+  "owner": {
+    "name": "Octoco Ltd",
+    "email": "team@sheetsdata.com",
+    "url": "https://sheetsdata.com"
+  },
+  "plugins": [
+    {
+      "name": "sheetsdata",
+      "source": "./plugins/sheetsdata",
+      "description": "Electronic component datasheets for AI agents: pinouts, specs, package info and design checks.",
+      "tags": ["electronics", "datasheets", "hardware"]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "sheetsdata",
+  "version": "1.6.2",
+  "description": "Electronic component datasheets for AI agents: pinouts, specs, package info and design checks.",
+  "mcpServers": {
+    "sheetsdata": {
+      "httpUrl": "https://mcp.sheetsdata.com/mcp"
+    }
+  }
+}

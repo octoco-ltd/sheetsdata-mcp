@@ -13,7 +13,7 @@ Server URL:  https://mcp.sheetsdata.com/mcp   (Streamable HTTP)
 Sign-in:     MCP OAuth (browser), or an API key as "Authorization: Bearer <key>"
 ```
 
-This repository holds the install configs, the [`@sheetsdata/mcp`](https://www.npmjs.com/package/@sheetsdata/mcp) stdio proxy for clients that only start local servers, and the Claude Desktop bundle. The server itself is a hosted service.
+This repository holds the install configs, the [`@sheetsdata/mcp`](https://www.npmjs.com/package/@sheetsdata/mcp) stdio proxy for clients that only start local servers, the Claude Desktop bundle, the [Claude Code plugin](plugins/sheetsdata) and the Gemini CLI extension. The server itself is a hosted service.
 
 <p align="center">
   <a href="https://sheetsdata.com/signup">Create a free account</a> &nbsp;·&nbsp;
@@ -58,17 +58,17 @@ You pay for the datasheets your agent reads, not for calls. A datasheet counts o
 
 | Tool | Counts | What it does |
 |------|------:|--------------|
-| `search_parts` | Free | Find parts by part number or keyword across JLCPCB, Mouser and DigiKey, merged by MPN, with stock, price and datasheet status from each. |
+| `search_parts` | Free | Find parts by part number or keyword across JLCPCB, Mouser and DigiKey, merged by MPN, with indicative price and stock from each and the datasheet status. |
 | `find_parts` | Free | Find parts that meet numeric specs with units (e.g. Vin ≥ 24 V, Iout ≥ 2 A), package or stock; each constraint reports pass, fail or unknown with its source. |
 | `get_part_details` | Free | A part's key parameters, package, pricing, stock and datasheet status, by MPN or LCSC number. |
 | `check_bom` | Free | Check up to 50 BOM lines, pasted as text (KiCad, CSV, JLCPCB, a plain list) or as lines: lifecycle, stock against quantity, sourcing, and RoHS, REACH, MSL, ECCN and HTS per line; suggests in-stock JLCPCB parts for value-only passives. |
 | `prefetch_datasheets` | Free¹ | Start reading up to 20 datasheets at once, so a whole BOM is ready before you ask about it. |
 | `check_extraction_status` | Free | Report how far a datasheet that is still being read has got. |
 | `read_datasheet` | Its datasheets | Any section of a datasheet as text and tables (summary, pinout, electrical, absolute maximum ratings, package, or any heading), or a search within one datasheet. |
-| `search_datasheets` | Its datasheets | Search every datasheet read so far by meaning, e.g. "LDO with PSRR above 70 dB". |
+| `search_datasheets` | Free | Search every datasheet read so far by meaning, for what a number can't express, e.g. "LDO stable with ceramic output capacitors". For numeric limits, use `find_parts`. |
 | `compare_parts` | Its datasheets | Compare 2–5 parts side by side: parameters, package, pricing, stock and datasheet summaries. |
 | `find_alternative` | Its datasheets | Find drop-in and functional substitutes for a part, ranked by spec, package and stock match. |
-| `check_design_fit` | Its datasheets | Check operating conditions against the absolute maximum and recommended ratings: PASS, WARNING or FAIL per condition, with the datasheet row it used. |
+| `check_design_fit` | Its datasheets | Check operating conditions against the absolute maximum and recommended ratings: PASS, WARNING, FAIL or INSUFFICIENT_DATA per condition, with the datasheet row it used. |
 | `analyze_image` | Its datasheets | Read values off a datasheet figure: a characteristic graph, package drawing or pin diagram. |
 | `request_datasheet_upload` | Free | Get a private upload link for a datasheet PDF we couldn't find. |
 | `confirm_datasheet_upload` | Upload² | Verify the uploaded PDF (hash, valid PDF, MPN on page one) and read it into your organisation's private library. Not charged if the file fails the checks. |
@@ -100,7 +100,7 @@ Built-in prompts that walk the agent through common hardware tasks:
 | `sheetsdata://workflow` | The recommended tool order for component selection and design validation. |
 | `sheetsdata://tips/datasheet-pitfalls` | The eight most common datasheet reading mistakes: absolute maximum vs recommended, typical vs worst case, thermal derating, logic levels, I2C/SPI gotchas, decoupling, exposed pads, lifecycle. |
 | `sheetsdata://tips/design-review-checklist` | A hardware design review checklist (power, signal interfaces, component selection, firmware), pointing at the tool or prompt for each check. |
-| `sheetsdata://parameters` | Every parameter name `find_parts` accepts, with its unit and how many catalogue parts carry a value for it (JSON). |
+| `sheetsdata://parameters` | Every parameter name `find_parts` accepts, with its unit and how many catalogue parts have a value for it (JSON). |
 
 ## Pricing
 
@@ -138,7 +138,7 @@ One-click installs (sign in on first use):
 [![Install in Kiro](https://img.shields.io/badge/Install_in-Kiro-7B3FE4?style=for-the-badge)](https://kiro.dev/launch/mcp/add?name=sheetsdata&config=%7B%22url%22%3A%22https%3A%2F%2Fmcp.sheetsdata.com%2Fmcp%22%7D)
 [![Download .mcpb for Claude Desktop](https://img.shields.io/badge/Download_.mcpb-Claude_Desktop-D97757?style=for-the-badge&logo=anthropic)](https://github.com/octoco-ltd/sheetsdata-mcp/releases/latest)
 
-Every client below was checked against its own documentation on 2026-10-16 (linked in each section). In the snippets, replace `YOUR_API_KEY` with a key from [sheetsdata.com/dashboard/keys](https://sheetsdata.com/dashboard/keys).
+Each section links the client's own documentation. In the snippets, replace `YOUR_API_KEY` with a key from [sheetsdata.com/dashboard/keys](https://sheetsdata.com/dashboard/keys).
 
 - [Claude (claude.ai and Claude Desktop)](#claude-claudeai-and-claude-desktop)
 - [Claude Code](#claude-code)
@@ -199,6 +199,15 @@ claude mcp add --transport http sheetsdata https://mcp.sheetsdata.com/mcp
 ```
 
 Start Claude Code, run `/mcp`, choose **sheetsdata → Authenticate** and sign in (or run `claude mcp login sheetsdata` from your shell). Add `--scope user` to have SheetsData in every project.
+
+Or install the SheetsData plugin, which adds the same server (for new versions run `claude plugin update sheetsdata@sheetsdata`, or turn on auto-update for the marketplace in `/plugin` → **Marketplaces**):
+
+```
+/plugin marketplace add octoco-ltd/sheetsdata-mcp
+/plugin install sheetsdata@sheetsdata
+```
+
+Then run `/mcp`, choose **plugin:sheetsdata:sheetsdata → Authenticate** and sign in.
 
 <details>
 <summary>Use an API key instead</summary>
@@ -340,6 +349,12 @@ Docs: [Adding MCP servers to Copilot CLI](https://docs.github.com/en/copilot/how
 gemini mcp add --transport http --scope user sheetsdata https://mcp.sheetsdata.com/mcp
 ```
 
+Or install the SheetsData extension (from release 1.7.0), which adds the same server:
+
+```bash
+gemini extensions install https://github.com/octoco-ltd/sheetsdata-mcp
+```
+
 Start Gemini CLI, run `/mcp auth sheetsdata` and sign in.
 
 <details>
@@ -351,7 +366,7 @@ gemini mcp add --transport http --scope user \
   sheetsdata https://mcp.sheetsdata.com/mcp
 ```
 
-Editing `~/.gemini/settings.json` by hand? Use `"httpUrl"` for the address; `"url"` means the older SSE transport.
+Editing `~/.gemini/settings.json` by hand? Give the entry `"type": "http"` with the `"url"`, as `gemini mcp add` does; older versions of Gemini CLI need `"httpUrl"` instead.
 </details>
 
 Docs: [Gemini CLI MCP servers](https://geminicli.com/docs/tools/mcp-server)

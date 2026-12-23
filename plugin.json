@@ -5,6 +5,7 @@
   "description": "Electronic component datasheets for AI agents: pinouts, specs, package info and design checks.",
   "author": {
     "name": "Octoco Ltd",
+    "email": "team@sheetsdata.com",
     "url": "https://sheetsdata.com"
   },
   "homepage": "https://sheetsdata.com",

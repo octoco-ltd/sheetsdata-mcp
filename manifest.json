@@ -69,7 +69,7 @@
   "tools": [
     {
       "name": "search_parts",
-      "description": "Find parts by part number or keyword across JLCPCB, Mouser and DigiKey, merged by MPN, with stock, price and datasheet status from each."
+      "description": "Find parts by part number or keyword across JLCPCB, Mouser and DigiKey, merged by MPN, with indicative price and stock from each and the datasheet status."
     },
     {
       "name": "find_parts",
@@ -97,7 +97,7 @@
     },
     {
       "name": "search_datasheets",
-      "description": "Search every datasheet read so far by meaning, e.g. 'LDO with PSRR above 70 dB'."
+      "description": "Search every datasheet read so far by meaning, for what a number can't express, e.g. 'LDO stable with ceramic output capacitors'. For numeric limits, use find_parts."
     },
     {
       "name": "compare_parts",
@@ -109,7 +109,7 @@
     },
     {
       "name": "check_design_fit",
-      "description": "Check operating conditions against the datasheet's absolute maximum and recommended ratings: PASS, WARNING or FAIL per condition, with the datasheet row it used."
+      "description": "Check operating conditions against the datasheet's absolute maximum and recommended ratings: PASS, WARNING, FAIL or INSUFFICIENT_DATA per condition, with the datasheet row it used."
     },
     {
       "name": "analyze_image",

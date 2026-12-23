@@ -42,6 +42,26 @@ test("server.json uses only fields of its registry schema", () => {
   assert.ok(server.description.length <= 100, "the registry rejects a description over 100 characters");
 });
 
+// npm search shows this description; it said "OAuth 2.0" after the
+// server had moved to OAuth 2.1.
+// It names the product as the registry title does, then says what the
+// registry description says, without repeating the title's words.
+test("the npm description carries the registry name and description", () => {
+  const { description } = readJson("package.json");
+  const server = readJson("server.json");
+  const brand = server.title.split(" — ")[0];
+  assert.ok(description.startsWith(`${brand} — `), "package.json description doesn't open with the product name");
+  assert.ok(
+    description.toLowerCase().includes(server.description.toLowerCase()),
+    "package.json description lacks server.json's description",
+  );
+  // The title's words once only: "SheetsData — Electronic Component
+  // Datasheets. Electronic component datasheets for…" read as a stutter.
+  assert.ok(!description.includes(server.title), "package.json description repeats the registry title");
+  assert.doesNotMatch(description, /OAuth 2\.0/);
+  assert.match(description, /OAuth 2\.1/);
+});
+
 test("the registry entry keeps OAuth first: an API key is optional on every channel", () => {
   const server = readJson("server.json");
   const inputs = [

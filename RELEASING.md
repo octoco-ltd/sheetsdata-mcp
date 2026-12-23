@@ -7,13 +7,30 @@ runs on a `vX.Y.Z` tag and:
    the tests, and checks that CHANGELOG.md has the version's section;
 2. **bundle**: builds `sheetsdata-X.Y.Z.mcpb` with the official `mcpb`
    packer (which validates the manifest) and creates the GitHub Release
-   with the CHANGELOG section as its notes and the bundle attached;
+   with the CHANGELOG section as its notes and the bundle and its
+   SHA-256 (`sheetsdata-X.Y.Z.mcpb.sha256`) attached;
 3. **npm**: publishes `@sheetsdata/mcp` with a provenance statement;
 4. **registry**: once npm serves the new version, publishes `server.json`
    to the [MCP Registry](https://registry.modelcontextprotocol.io).
 
 The README's one-click Claude Desktop link points at the latest
 release, so a release without its bundle breaks that install path.
+Keep a second asset beside the bundle: `gemini extensions install` of
+this repo installs a release's only asset as the extension, and a
+`.mcpb` is not one. With two assets it uses the release's source
+archive, whose `gemini-extension.json` is the extension. Never attach a
+second asset to 1.6.2 or an older release: those tags have no
+`gemini-extension.json`, so the install would end in "Configuration file
+not found" instead of offering to clone the default branch.
+
+The Claude Code plugin needs no publishing step: Claude Code reads
+`.claude-plugin/marketplace.json` and `plugins/sheetsdata/` from the
+default branch. Users get a new `version` (which `npm run set-version`
+moves with every release) with `claude plugin update sheetsdata@sheetsdata`
+or *Update* in `/plugin` → *Marketplaces* (`claude plugin marketplace
+update` alone refreshes the listing and leaves the installed plugin as
+it was), or by themselves once they turn on auto-update for the
+marketplace; it is off by default for marketplaces outside Anthropic's.
 
 ## One-time setup
 
@@ -30,6 +47,9 @@ workflow through GitHub OIDC.
   workflow in the `octoco-ltd` organisation the `io.github.octoco-ltd/*`
   namespace.
 - **GitHub Release**: nothing. The job uses the workflow's own token.
+- **Gemini CLI extension gallery**: add the `gemini-cli-extension` topic
+  to the repository (*About* → ⚙ → *Topics*); the gallery's daily crawl
+  lists only repositories with it. A repository admin does this once.
 
 ## Cutting a release
 
@@ -38,8 +58,9 @@ git switch -c release/vX.Y.Z origin/main
 npm ci
 
 # Every version field moves together (package.json and its lockfile,
-# manifest.json, server.json, .plugin/plugin.json, bundle/package.json and its
-# lockfile). Don't edit them by hand or with sed: the lockfiles also
+# manifest.json, server.json, plugin.json, the Claude Code plugin's
+# plugins/sheetsdata/.claude-plugin/plugin.json, gemini-extension.json,
+# bundle/package.json and its lockfile). Don't edit them by hand or with sed: the lockfiles also
 # hold dependency versions.
 npm run set-version -- X.Y.Z
 
@@ -49,8 +70,12 @@ npm run set-version -- X.Y.Z
 npm test
 npm run build-mcpb   # the same build CI and the release run
 
+# The plugin and the marketplace that lists it (CI also runs these, pinned).
+claude plugin validate --strict plugins/sheetsdata
+claude plugin validate --strict .
+
 # The hosted server is the source of truth for the tools, prompts,
-# resources and per-call prices the listings and README name. This
+# resources and tool costs the listings and README name. This
 # reads them from https://mcp.sheetsdata.com/mcp (no sign-in, no tool
 # calls) and lists every difference.
 npm run check-live
@@ -90,7 +115,8 @@ npm view @sheetsdata/mcp@X.Y.Z version mcpName
 curl -s "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.octoco-ltd%2Fsheetsdata-mcp/versions/X.Y.Z" | jq .server.version
 ```
 
-The release page should list `sheetsdata-X.Y.Z.mcpb`.
+The release page should list `sheetsdata-X.Y.Z.mcpb` and
+`sheetsdata-X.Y.Z.mcpb.sha256`.
 
 ## Updating pinned tools
 
