@@ -55,6 +55,10 @@ test("the npm description carries the registry name and description", () => {
     description.toLowerCase().includes(server.description.toLowerCase()),
     "package.json description lacks server.json's description",
   );
+  // The title's words once only: "SheetsData — Electronic Component
+  // Datasheets. Electronic component datasheets for…" read as a stutter.
+  assert.ok(!description.includes(server.title), "package.json description repeats the registry title");
+  assert.doesNotMatch(description, /OAuth 2\.0/);
   assert.match(description, /OAuth 2\.1/);
 });
 

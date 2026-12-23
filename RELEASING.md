@@ -75,7 +75,7 @@ claude plugin validate --strict plugins/sheetsdata
 claude plugin validate --strict .
 
 # The hosted server is the source of truth for the tools, prompts,
-# resources and each tool's cost column the listings and README name. This
+# resources and tool costs the listings and README name. This
 # reads them from https://mcp.sheetsdata.com/mcp (no sign-in, no tool
 # calls) and lists every difference.
 npm run check-live

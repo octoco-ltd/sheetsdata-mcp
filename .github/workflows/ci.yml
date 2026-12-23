@@ -4,8 +4,9 @@ name: CI
 # JSON validity, syntax, the unit tests (which include the CHANGELOG
 # entry for the current version and the npm package's file list), and
 # a full build of the Claude Desktop bundle, whose packer validates the
-# manifest. release.yml is the separate, tag-triggered workflow that
-# publishes; it runs these same checks again before it does.
+# manifest, and Claude Code's plugin validator. release.yml is the
+# separate, tag-triggered workflow that publishes; it runs the version
+# check, the tests and the bundle build again before it does.
 
 on:
   pull_request:
@@ -59,12 +60,14 @@ jobs:
         run: npm test
 
       # Claude Code installs the plugin from the default branch, so a merge
-      # is a release for it. Validate the plugin and the marketplace as
-      # Anthropic's directory does; pinned, so a new Claude Code can't
-      # change the result without a PR.
+      # is a release for it. Claude Code's validator runs a subset of the
+      # checks Anthropic's plugin directory runs; --strict fails on warnings
+      # too. Pinned to a stable release (npm's stable tag), so a new Claude
+      # Code can't change the result without a PR.
       - name: Validate the Claude Code plugin and marketplace
         env:
-          CLAUDE_CODE_VERSION: "2.1.354"
+          CLAUDE_CODE_VERSION: "2.1.352"
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
         run: |
           npx -y "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" plugin validate --strict plugins/sheetsdata
           npx -y "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" plugin validate --strict .

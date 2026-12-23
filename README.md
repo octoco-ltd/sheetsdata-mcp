@@ -349,7 +349,7 @@ Docs: [Adding MCP servers to Copilot CLI](https://docs.github.com/en/copilot/how
 gemini mcp add --transport http --scope user sheetsdata https://mcp.sheetsdata.com/mcp
 ```
 
-Or install the SheetsData extension (from release 1.6.3), which adds the same server:
+Or install the SheetsData extension (from release 1.7.0), which adds the same server:
 
 ```bash
 gemini extensions install https://github.com/octoco-ltd/sheetsdata-mcp
