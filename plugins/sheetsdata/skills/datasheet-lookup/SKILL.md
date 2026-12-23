@@ -1,6 +1,6 @@
 ---
 name: datasheet-lookup
-description: Answer questions about a specific electronic component (pinout, ratings, electrical characteristics, package, register or interface details) from its datasheet with the SheetsData tools, and check designs, parts lists and alternatives against datasheet values. Use when the user names a part number or asks for parts that meet a specification.
+description: Answer questions about a specific electronic component (pinout, ratings, electrical characteristics, package, register or interface details) from its datasheet with the SheetsData tools. Also checks operating conditions against datasheet limits, checks parts lists for lifecycle and stock, and finds alternative parts. Use when the user names a part number, shares a parts list, or asks for parts that meet a specification.
 ---
 
 # Datasheet lookup
@@ -12,10 +12,10 @@ a real part.
 
 ## Identify the part
 
-- The tools need a manufacturer part number (for example `TPS54302`) or a
-  distributor part number. A value such as `100nF` or a reference designator
-  such as `R1` is not a part number: ask the user which part they mean, or
-  search for parts by value first.
+- The tools need a manufacturer part number (for example `TPS54302`) or an
+  LCSC number (for example `C2837938`). A value such as `100nF` or a
+  reference designator such as `R1` is not a part number: ask the user which
+  part they mean, or search for parts by value first.
 - If the part number is ambiguous, say which part you looked up.
 
 ## Answer from the datasheet
@@ -31,9 +31,9 @@ a real part.
 
 ## Checks and comparisons
 
-- For operating conditions, report each condition's result (pass, warning or
-  fail) with the limit and where it came from. Treat a condition without a
-  matching limit as unchecked, never as a pass.
+- For operating conditions, report each condition's result (pass, warning,
+  fail or not enough data) with the limit and where it came from. Treat a
+  condition without a matching limit as unchecked, never as a pass.
 - For part searches, show which constraints each part meets, fails, or
   couldn't be checked.
 - For a bill of materials, list each line's lifecycle and stock risks.

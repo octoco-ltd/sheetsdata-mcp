@@ -154,7 +154,10 @@ test("the Claude Code plugin's skill says when to use it and names no price", ()
   const description = /^description: (.+)$/m.exec(frontmatter)?.[1] ?? "";
   assert.ok(description.length > 0 && description.length <= 1024, "description must be 1 to 1024 characters");
   assert.match(description, /Use when/);
-  assert.doesNotMatch(skill, /\bpric|\bupgrade|[$€]\d/i);
+  // An unquoted ": " is not valid YAML, and the strict validator lets it pass.
+  assert.doesNotMatch(description, /: /);
+  assert.ok(skill.slice(skill.indexOf("\n---\n", 4) + 5).trim().length > 200, "SKILL.md needs instructions");
+  assert.doesNotMatch(skill, /\bpric|\bupgrade|[$€]\d|\d ?¢/i);
 });
 
 test("the Claude Code plugin has what Anthropic's directory requires", () => {
