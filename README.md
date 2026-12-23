@@ -132,6 +132,7 @@ With the `@sheetsdata/mcp` proxy or the Claude Desktop bundle, a browser tab tha
 
 One-click installs (sign in on first use):
 
+[![Add to Claude](https://img.shields.io/badge/Add_to-Claude-D97757?style=for-the-badge&logo=anthropic)](https://claude.ai/directory/connectors/sheetsdata)
 [![Install in Cursor](https://img.shields.io/badge/Install_in-Cursor-000?style=for-the-badge&logo=cursor)](https://cursor.com/install-mcp?name=sheetsdata&config=eyJ1cmwiOiJodHRwczovL21jcC5zaGVldHNkYXRhLmNvbS9tY3AifQ%3D%3D)
 [![Install in VS Code](https://img.shields.io/badge/Install_in-VS_Code-007ACC?style=for-the-badge&logo=visualstudiocode)](https://insiders.vscode.dev/redirect/mcp/install?name=sheetsdata&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.sheetsdata.com%2Fmcp%22%7D)
 [![Install in VS Code Insiders](https://img.shields.io/badge/Install_in-VS_Code_Insiders-24bfa5?style=for-the-badge&logo=visualstudiocode)](https://insiders.vscode.dev/redirect/mcp/install?name=sheetsdata&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.sheetsdata.com%2Fmcp%22%7D&quality=insiders)
@@ -140,7 +141,7 @@ One-click installs (sign in on first use):
 
 Each section links the client's own documentation. In the snippets, replace `YOUR_API_KEY` with a key from [sheetsdata.com/dashboard/keys](https://sheetsdata.com/dashboard/keys).
 
-- [Claude (claude.ai and Claude Desktop)](#claude-claudeai-and-claude-desktop)
+- [Claude (claude.ai, desktop and mobile)](#claude-claudeai-desktop-and-mobile)
 - [Claude Code](#claude-code)
 - [ChatGPT](#chatgpt)
 - [OpenAI Codex](#openai-codex)
@@ -164,9 +165,11 @@ Each section links the client's own documentation. In the snippets, replace `YOU
 - [Any client that only starts local servers](#any-client-that-only-starts-local-servers)
 - [Your own code](#your-own-code)
 
-### Claude (claude.ai and Claude Desktop)
+### Claude (claude.ai, desktop and mobile)
 
-**Custom connector (OAuth).** Open **Customize → Connectors**, click **+ Add**, then **Add custom connector**. Name it `SheetsData`, paste `https://mcp.sheetsdata.com/mcp` and click **Continue**. Under **OAuth client**, keep **Use Claude's published identity** (the default) or choose **Register automatically**. Click **Add**, then **Connect**, and sign in to SheetsData in the browser tab that opens. On Team and Enterprise plans an owner adds it under **Organization settings → Connectors → Add → Custom → Web**. Free plans can add one custom connector.
+**[Add to Claude](https://claude.ai/directory/connectors/sheetsdata).** Open SheetsData in Claude's connector directory, click **Connect** and sign in to SheetsData. It works on claude.ai and in the Claude desktop and mobile apps.
+
+**Custom connector (OAuth).** If you can't connect from the directory (on Team and Enterprise plans an admin may not have enabled directory connectors), add it by hand. Open **Customize → Connectors**, click **+ Add**, then **Add custom connector**. Name it `SheetsData`, paste `https://mcp.sheetsdata.com/mcp` and click **Continue**. Under **OAuth client**, keep **Use Claude's published identity** (the default) or choose **Register automatically**. Click **Add**, then **Connect**, and sign in to SheetsData in the browser tab that opens. On Team and Enterprise plans an owner adds it under **Organization settings → Connectors → Add → Custom → Web**. Free plans can add one custom connector.
 
 **Claude Desktop bundle.** Download `sheetsdata-x.y.z.mcpb` from the [latest release](https://github.com/octoco-ltd/sheetsdata-mcp/releases/latest) and drop it onto the Claude Desktop window. Leave the API key field blank to sign in with OAuth, or paste a key.
 
