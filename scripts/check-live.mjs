@@ -5,8 +5,9 @@
  *   node scripts/check-live.mjs [url]
  *
  * The hosted server is the source of truth for the tools, prompts and
- * resources the listings name, and for each tool's per-call price, which
- * its description starts with ("Free." or "Costs 2¢ per call."). This
+ * resources the listings name, and for what each tool costs, which its
+ * description starts with ("Free: …", "Counts each datasheet it returns
+ * content from …", or "Costs 2¢ per call." under per-call pricing). This
  * reads them with the calls a client makes before signing in
  * (`initialize`, then `tools/list`, `prompts/list` and
  * `resources/list`; no tool is called) and reports tool names that
@@ -31,7 +32,7 @@ const MCP_URL = "https://mcp.sheetsdata.com/mcp";
 // on a newer revision still negotiates this one.
 const PROTOCOL_VERSION = "2025-11-25";
 
-/** "Free", "2¢", or null when the description doesn't open with a price. */
+/** "Free", "Free¹", "Its datasheets", "Upload²", "2¢", or null when the description doesn't open with a cost. */
 export function priceFromDescription(description) {
   // Per-datasheet pricing (the server's text since 21 December 2026).
   if (/^Free for datasheets already read\b/.test(description)) return "Free¹";

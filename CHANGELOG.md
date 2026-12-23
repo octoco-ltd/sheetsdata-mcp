@@ -38,6 +38,12 @@ Each release's section becomes its GitHub Release notes (see
   the extension, reports an error and offers to clone the default branch
   instead.
 
+### Changed
+
+- **CI validates the Claude Code plugin and its marketplace** with
+  `claude plugin validate --strict` (Claude Code pinned), since Claude
+  Code installs the plugin from the default branch.
+
 ### Removed
 
 - **`.well-known/mcp/server-card.json`.** The repository's own server
@@ -67,10 +73,12 @@ Each release's section becomes its GitHub Release notes (see
   ("LDO stable with ceramic output capacitors"), since numeric limits
   are the free `find_parts`'s job. `check_design_fit` can also answer
   INSUFFICIENT_DATA. The README and the Claude Desktop bundle say so.
+  The README's `search_datasheets` row says Free, as the server does
+  (searching never counts a datasheet), so `npm run check-live` passes.
 - **README** no longer says each client's steps were checked on
   2026-10-16.
-- **npm description** carries the MCP Registry title and description,
-  and says OAuth 2.1 (it said OAuth 2.0).
+- **npm description** opens with the product name and carries the MCP
+  Registry description, and says OAuth 2.1 (it said OAuth 2.0).
 
 ## [1.6.2] - 2026-12-21
 

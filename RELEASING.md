@@ -19,7 +19,7 @@ Keep a second asset beside the bundle: `gemini extensions install` of
 this repo installs a release's only asset as the extension, and a
 `.mcpb` is not one. With two assets it uses the release's source
 archive, whose `gemini-extension.json` is the extension. Never attach a
-second asset to 1.6.1 or an older release: those tags have no
+second asset to 1.6.2 or an older release: those tags have no
 `gemini-extension.json`, so the install would end in "Configuration file
 not found" instead of offering to clone the default branch.
 
@@ -70,12 +70,12 @@ npm run set-version -- X.Y.Z
 npm test
 npm run build-mcpb   # the same build CI and the release run
 
-# With Claude Code installed: the plugin and the marketplace that lists it.
+# The plugin and the marketplace that lists it (CI also runs these, pinned).
 claude plugin validate --strict plugins/sheetsdata
 claude plugin validate --strict .
 
 # The hosted server is the source of truth for the tools, prompts,
-# resources and per-call prices the listings and README name. This
+# resources and each tool's cost column the listings and README name. This
 # reads them from https://mcp.sheetsdata.com/mcp (no sign-in, no tool
 # calls) and lists every difference.
 npm run check-live

@@ -65,7 +65,7 @@ You pay for the datasheets your agent reads, not for calls. A datasheet counts o
 | `prefetch_datasheets` | Free¹ | Start reading up to 20 datasheets at once, so a whole BOM is ready before you ask about it. |
 | `check_extraction_status` | Free | Report how far a datasheet that is still being read has got. |
 | `read_datasheet` | Its datasheets | Any section of a datasheet as text and tables (summary, pinout, electrical, absolute maximum ratings, package, or any heading), or a search within one datasheet. |
-| `search_datasheets` | Its datasheets | Search every datasheet read so far by meaning, for what a number can't express, e.g. "LDO stable with ceramic output capacitors". For numeric limits, use `find_parts`. |
+| `search_datasheets` | Free | Search every datasheet read so far by meaning, for what a number can't express, e.g. "LDO stable with ceramic output capacitors". For numeric limits, use `find_parts`. |
 | `compare_parts` | Its datasheets | Compare 2–5 parts side by side: parameters, package, pricing, stock and datasheet summaries. |
 | `find_alternative` | Its datasheets | Find drop-in and functional substitutes for a part, ranked by spec, package and stock match. |
 | `check_design_fit` | Its datasheets | Check operating conditions against the absolute maximum and recommended ratings: PASS, WARNING, FAIL or INSUFFICIENT_DATA per condition, with the datasheet row it used. |
@@ -349,7 +349,7 @@ Docs: [Adding MCP servers to Copilot CLI](https://docs.github.com/en/copilot/how
 gemini mcp add --transport http --scope user sheetsdata https://mcp.sheetsdata.com/mcp
 ```
 
-Or install the SheetsData extension (from the first release after 1.6.1), which adds the same server:
+Or install the SheetsData extension (from release 1.6.3), which adds the same server:
 
 ```bash
 gemini extensions install https://github.com/octoco-ltd/sheetsdata-mcp
