@@ -28,7 +28,7 @@ Plans and prices are on [sheetsdata.com/pricing](https://sheetsdata.com/pricing)
 
 ## What it runs and sends
 
-The plugin runs nothing on your computer. It adds one remote MCP server, `https://mcp.sheetsdata.com/mcp`, over Streamable HTTP, and signs you in with OAuth 2.1. What Claude passes to a tool goes to SheetsData: part numbers, search text, operating conditions, BOM lines, and a datasheet PDF if you choose to upload one. The server answers with part and datasheet data, and counts your usage against your SheetsData plan.
+The plugin runs nothing on your computer. It adds one remote MCP server, `https://mcp.sheetsdata.com/mcp`, over Streamable HTTP, and signs you in with OAuth 2.1. It also adds one skill, `datasheet-lookup`: written instructions that tell Claude when to look a part up and how to quote its datasheet. What Claude passes to a tool goes to SheetsData: part numbers, search text, operating conditions, BOM lines, and a datasheet PDF if you choose to upload one. The server answers with part and datasheet data, and counts your usage against your SheetsData plan.
 
 To sign in with an API key instead, add the server yourself as the [main README](https://github.com/octoco-ltd/sheetsdata-mcp#claude-code) shows, rather than through this plugin.
 

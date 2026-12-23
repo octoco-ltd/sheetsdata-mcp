@@ -126,7 +126,7 @@ test("the Claude Code marketplace lists the plugin under its own name", () => {
   assert.equal(marketplace.plugins[0].version, undefined);
 });
 
-test("the Claude Code plugin is a remote MCP server and nothing that runs locally", () => {
+test("the Claude Code plugin is a remote MCP server and a skill, and nothing that runs locally", () => {
   assert.deepEqual(readJson(`${CLAUDE_PLUGIN}/.mcp.json`), {
     mcpServers: { sheetsdata: { type: "http", url: "https://mcp.sheetsdata.com/mcp" } },
   });
@@ -134,7 +134,27 @@ test("the Claude Code plugin is a remote MCP server and nothing that runs locall
   const files = readdirSync(join(REPO_ROOT, CLAUDE_PLUGIN), { recursive: true })
     .filter((f) => !f.endsWith(".DS_Store"))
     .sort();
-  assert.deepEqual(files, [".claude-plugin", ".claude-plugin/plugin.json", ".mcp.json", "README.md", "icon.png"]);
+  assert.deepEqual(files, [
+    ".claude-plugin",
+    ".claude-plugin/plugin.json",
+    ".mcp.json",
+    "README.md",
+    "icon.png",
+    "skills",
+    "skills/datasheet-lookup",
+    "skills/datasheet-lookup/SKILL.md",
+  ]);
+});
+
+test("the Claude Code plugin's skill says when to use it and names no price", () => {
+  const skill = read(`${CLAUDE_PLUGIN}/skills/datasheet-lookup/SKILL.md`);
+  const [, frontmatter] = /^---\n([\s\S]*?)\n---\n/.exec(skill) ?? [];
+  assert.ok(frontmatter, "SKILL.md needs frontmatter");
+  assert.match(frontmatter, /^name: datasheet-lookup$/m);
+  const description = /^description: (.+)$/m.exec(frontmatter)?.[1] ?? "";
+  assert.ok(description.length > 0 && description.length <= 1024, "description must be 1 to 1024 characters");
+  assert.match(description, /Use when/);
+  assert.doesNotMatch(skill, /\bpric|\bupgrade|[$€]\d/i);
 });
 
 test("the Claude Code plugin has what Anthropic's directory requires", () => {
