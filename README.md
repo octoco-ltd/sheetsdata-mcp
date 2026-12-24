@@ -116,9 +116,9 @@ Built-in prompts that walk the agent through common hardware tasks:
 
 You pay for the distinct datasheets your agent reads in a month. Finding parts and checking a BOM are free.
 
-- **Free**: 25 datasheets a month, no card. It stops, with an upgrade link, past them.
-- **Pro**: $20 a month for 250 datasheets, then 8¢ each up to a spend cap you set.
-- **Team**: $25 a seat a month (at least 3), 250 datasheets a seat, pooled, then 8¢ each.
+- **Free**: 100 datasheets a month, no card. It stops, with an upgrade link, past them.
+- **Pro**: $20 a month for 1,000 datasheets, then 8¢ each up to a spend cap you set.
+- **Team**: $25 a seat a month (at least 3), 1,000 datasheets a seat, pooled, then 8¢ each.
 - **API**: $499 a month for 5,000 datasheets, then 6¢ each. For showing answers in your own product (never the PDFs).
 
 Plans, limits and fees: [sheetsdata.com/pricing](https://sheetsdata.com/pricing).
