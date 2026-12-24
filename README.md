@@ -119,7 +119,7 @@ You pay for the distinct datasheets your agent reads in a month. Finding parts a
 - **Free**: 100 datasheets a month, no card. It stops, with an upgrade link, past them.
 - **Pro**: $20 a month for 1,000 datasheets, then 8¢ each up to a spend cap you set.
 - **Team**: $25 a seat a month (at least 3), 1,000 datasheets a seat, pooled, then 8¢ each.
-- **API**: $499 a month for 5,000 datasheets, then 6¢ each. For showing answers in your own product (never the PDFs).
+- **API**: $499 a month for 20,000 datasheets, then 6¢ each. For showing answers in your own product (never the PDFs).
 
 Plans, limits and fees: [sheetsdata.com/pricing](https://sheetsdata.com/pricing).
 
