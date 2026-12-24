@@ -11,6 +11,7 @@
 ```
 Server URL:  https://mcp.sheetsdata.com/mcp   (Streamable HTTP)
 Sign-in:     MCP OAuth (browser), or an API key as "Authorization: Bearer <key>"
+Try first:   up to 10 calls a day in Claude Code, no account needed
 ```
 
 This repository holds the install configs, the [`@sheetsdata/mcp`](https://www.npmjs.com/package/@sheetsdata/mcp) stdio proxy for clients that only start local servers, the Claude Desktop bundle, the [Claude Code plugin](plugins/sheetsdata) and the Gemini CLI extension. The server itself is a hosted service.
@@ -21,6 +22,15 @@ This repository holds the install configs, the [`@sheetsdata/mcp`](https://www.n
   <a href="https://sheetsdata.com/pricing">Pricing</a> &nbsp;·&nbsp;
   <a href="https://sheetsdata.com/help">Docs</a>
 </p>
+
+## Try it now
+
+```bash
+claude mcp add --transport http sheetsdata https://mcp.sheetsdata.com/mcp
+claude "Using SheetsData, what's the absolute maximum VIN of the TPS54302?"
+```
+
+Claude Code can make up to 10 calls a day without an account: finding parts, and reading datasheets we have already read. Sign in, free and with no card, for live stock and prices, comparisons, design checks, and any datasheet we haven't read yet.
 
 ## What it looks like
 
@@ -201,7 +211,7 @@ Docs: [Custom connectors using remote MCP](https://support.claude.com/en/article
 claude mcp add --transport http sheetsdata https://mcp.sheetsdata.com/mcp
 ```
 
-Start Claude Code, run `/mcp`, choose **sheetsdata → Authenticate** and sign in (or run `claude mcp login sheetsdata` from your shell). Add `--scope user` to have SheetsData in every project.
+Start Claude Code, run `/mcp`, choose **sheetsdata → Authenticate** and sign in (or run `claude mcp login sheetsdata` from your shell). To try it first, skip the sign-in: up to 10 calls a day need no account. Add `--scope user` to have SheetsData in every project.
 
 Or install the SheetsData plugin, which adds the same server (for new versions run `claude plugin update sheetsdata@sheetsdata`, or turn on auto-update for the marketplace in `/plugin` → **Marketplaces**):
 
