@@ -2,8 +2,8 @@
 // point: the other tests import them, where main() must not run. A
 // guard that never matches skips main() silently (exit 0, no output),
 // so every check that runs a script, in CI, build-mcpb.sh or the
-// release workflow, would pass without checking. Two arguments are
-// wrong for all three scripts.
+// release workflow, would pass without checking. The arguments
+// `bad args` are a usage error for all three scripts.
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
