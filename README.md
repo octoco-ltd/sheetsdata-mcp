@@ -681,6 +681,10 @@ const result = await client.callTool({ name: "search_parts", arguments: { query:
 7. check_bom                 → lifecycle, stock and sourcing for the whole BOM
 ```
 
+## Built by Octoco
+
+SheetsData is built and run by [Octoco](https://sheetsdata.com/go/octoco?to=home&from=readme), an engineering consultancy in Stellenbosch and Cape Town, South Africa. Its hardware and embedded team designs circuit boards, writes firmware and prepares products for manufacturing for clients.
+
 ## Support
 
 - Email: [support@sheetsdata.com](mailto:support@sheetsdata.com)
