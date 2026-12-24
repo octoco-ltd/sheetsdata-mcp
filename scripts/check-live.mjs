@@ -21,9 +21,10 @@
  * network, so it is a release step (see RELEASING.md), not a CI one.
  */
 
-import { readFileSync, realpathSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isMainModule } from "../bin/cli.js";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MCP_URL = "https://mcp.sheetsdata.com/mcp";
@@ -47,12 +48,8 @@ export function priceFromDescription(description) {
 
 /** The backticked first-column names of the table under README's `## heading`. */
 export function readmeTableNames(readme, heading) {
-  const lines = readme.split(/\r?\n/);
-  const start = lines.indexOf(`## ${heading}`);
   const names = [];
-  if (start === -1) return names;
-  for (const line of lines.slice(start + 1)) {
-    if (line.startsWith("## ")) break;
+  for (const line of readmeSection(readme, heading)) {
     const match = /^\| `([^`]+)` \|/.exec(line);
     if (match) names.push(match[1]);
   }
@@ -61,16 +58,20 @@ export function readmeTableNames(readme, heading) {
 
 /** name → price from the README's `## Tools` table rows (| `name` | price | ... |). */
 export function readmePrices(readme) {
-  const lines = readme.split(/\r?\n/);
-  const start = lines.indexOf("## Tools");
   const prices = new Map();
-  if (start === -1) return prices;
-  for (const line of lines.slice(start + 1)) {
-    if (line.startsWith("## ")) break;
+  for (const line of readmeSection(readme, "Tools")) {
     const match = /^\| `([^`]+)` \| ([^|]+?) \|/.exec(line);
     if (match) prices.set(match[1], match[2]);
   }
   return prices;
+}
+
+function readmeSection(readme, heading) {
+  const lines = readme.split(/\r?\n/);
+  const start = lines.indexOf(`## ${heading}`);
+  if (start === -1) return [];
+  const end = lines.findIndex((line, i) => i > start && line.startsWith("## "));
+  return lines.slice(start + 1, end === -1 ? undefined : end);
 }
 
 export function readRepoListings(root = REPO_ROOT) {
@@ -137,7 +138,7 @@ async function call(url, id, method, params) {
   return message.result;
 }
 
-export async function fetchLive(url = MCP_URL) {
+async function fetchLive(url = MCP_URL) {
   await call(url, 1, "initialize", {
     protocolVersion: PROTOCOL_VERSION,
     capabilities: {},
@@ -151,7 +152,7 @@ export async function fetchLive(url = MCP_URL) {
   return { tools, prompts, resources };
 }
 
-export async function main(argv) {
+async function main(argv) {
   if (argv.length > 1) {
     console.error("usage: node scripts/check-live.mjs [url]");
     return 2;
@@ -177,14 +178,6 @@ export async function main(argv) {
   return 0;
 }
 
-function isMainModule() {
-  try {
-    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
-  } catch {
-    return false;
-  }
-}
-
-if (isMainModule()) {
+if (isMainModule(process.argv[1], import.meta.url)) {
   process.exitCode = await main(process.argv.slice(2));
 }

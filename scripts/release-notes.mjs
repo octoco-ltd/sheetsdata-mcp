@@ -9,9 +9,10 @@
  * entry fails on the PR rather than at release time.
  */
 
-import { readFileSync, realpathSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isMainModule } from "../bin/cli.js";
 
 const CHANGELOG = join(dirname(fileURLToPath(import.meta.url)), "..", "CHANGELOG.md");
 
@@ -42,7 +43,7 @@ export function releaseNotes(changelog, version) {
   return body;
 }
 
-export function main(argv) {
+function main(argv) {
   if (argv.length !== 1) {
     console.error("usage: node scripts/release-notes.mjs X.Y.Z");
     return 2;
@@ -56,14 +57,6 @@ export function main(argv) {
   }
 }
 
-function isMainModule() {
-  try {
-    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
-  } catch {
-    return false;
-  }
-}
-
-if (isMainModule()) {
+if (isMainModule(process.argv[1], import.meta.url)) {
   process.exitCode = main(process.argv.slice(2));
 }
