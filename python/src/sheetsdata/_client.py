@@ -342,13 +342,18 @@ class _Tools(ABC, Generic[R]):
         section: str | None = None,
         query: str | None = None,
         limit: int | None = None,
-        format: Literal["markdown", "json"] | None = None,
+        format: Literal["markdown", "json", "kicad_sym"] | None = None,
         max_chars: int | None = None,
         offset: int | None = None,
         wait: float = _DEFAULT_WAIT,
     ) -> R:
-        """Read a section (``summary``, ``pinout``, ``abs_max``, ``electrical`` ...), or
+        """Read a section (``summary``, ``pinout``, ``abs_max``, ``application`` ...), or
         search the datasheet with ``query``.
+
+        ``format="json"`` gives tables as columns and rows. ``format="kicad_sym"``, with
+        ``section="pinout"``, gives a KiCad symbol library in ``content``, to save as
+        ``file_name``; where the pins aren't certain enough for one, it raises a
+        :class:`SheetsDataError` of type ``symbol_refused`` that says why.
 
         A datasheet nobody has read before takes a few minutes. The call waits up to
         ``wait`` seconds for it, then raises :class:`NotReadyError`.

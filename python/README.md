@@ -41,6 +41,7 @@ sd.search_parts("STM32G431")
 
 # Read a datasheet: any section by its heading, or a question
 sd.read_datasheet("TPS54302", section="pinout")
+sd.read_datasheet("TPS54302", section="application")  # the parts it needs around it
 sd.read_datasheet("BME280", query="I2C address")
 
 # Check a design (these need a key)
@@ -59,6 +60,24 @@ sd.find_alternative("AMS1117-3.3", constraints=["in_stock", "same_package"])
 
 Every method returns the answer as a `dict`. `sd.call("tool_name", ...)` reaches a tool
 that is newer than your version of this package.
+
+## A symbol for KiCad
+
+```python
+from pathlib import Path
+
+symbol = sd.read_datasheet("TPS54302", section="pinout", format="kicad_sym")
+Path(symbol["file_name"]).write_text(symbol["content"], encoding="utf-8")
+
+print(symbol["file_name"], symbol["footprint"])
+# TPS54302_TSOT-23-6.kicad_sym Package_TO_SOT_SMD:TSOT-23-6
+print(symbol["citation"])
+# TPS54302 datasheet p.3, Pinout
+```
+
+Add the file in KiCad 7 or later under *Preferences > Manage Symbol Libraries*. Where the
+datasheet leaves a pin in doubt you get no symbol but a `SheetsDataError` of type
+`symbol_refused`: its message says why, and `error.body["hint"]` what to do instead.
 
 ## A datasheet nobody has read yet
 
