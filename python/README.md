@@ -24,8 +24,8 @@ print(ratings["citation"])
 # TPS54302 datasheet p.4, 5.1 Absolute Maximum Ratings
 ```
 
-That works as it is: a few calls a day need no account, for datasheets we have already
-read. For everything else, create a free API key at
+That works as it is: without an account you can find parts and read datasheets we have
+already read, a few calls a day. For everything else, create a free API key at
 [sheetsdata.com/dashboard/keys](https://sheetsdata.com/dashboard/keys) and set it as
 `SHEETSDATA_API_KEY`, or pass `SheetsData("your-key")`.
 
@@ -38,19 +38,16 @@ Building an agent? Claude, ChatGPT, Cursor and others can connect to SheetsData
 # Find parts by what they do
 sd.find_parts("buck converter", constraints=["vin_max>=24 V", "iout>=3 A"], in_stock=True)
 sd.search_parts("STM32G431")
-sd.find_alternative("AMS1117-3.3", constraints=["in_stock", "same_package"])
 
 # Read a datasheet: any section by its heading, or a question
 sd.read_datasheet("TPS54302", section="pinout")
 sd.read_datasheet("BME280", query="I2C address")
 
-# Check a design
+# Check a design (these need a key)
 sd.check_design_fit("TPS54302", input_voltage=24, output_current=2.5)
 sd.check_bom([{"mpn": "TPS54302DDCR", "qty": 2}, {"mpn": "BSS138", "qty": 4}], boards=100)
 sd.compare_parts(["TPS54302", "LMR33630"])
-
-# Add a PDF of your own, private to your organisation
-sd.upload_datasheet("MY-PART-1", "my-part.pdf")
+sd.find_alternative("AMS1117-3.3", constraints=["in_stock", "same_package"])
 ```
 
 | Method | |
@@ -58,7 +55,7 @@ sd.upload_datasheet("MY-PART-1", "my-part.pdf")
 | `search_parts`, `find_parts`, `get_part_details`, `find_alternative` | Find a part, with stock and prices at JLCPCB, Mouser and DigiKey |
 | `read_datasheet`, `search_datasheets`, `analyze_image` | Read sections, search the text, read a graph |
 | `check_bom`, `check_design_fit`, `compare_parts` | Check a parts list or your operating conditions |
-| `prefetch_datasheets`, `check_extraction_status`, `upload_datasheet` | Have datasheets read ahead of time |
+| `prefetch_datasheets`, `check_extraction_status` | Have datasheets read ahead of time |
 
 Every method returns the answer as a `dict`. `sd.call("tool_name", ...)` reaches a tool
 that is newer than your version of this package.
@@ -90,10 +87,16 @@ except SheetsDataError as error:
 ## asyncio
 
 ```python
+import asyncio
 from sheetsdata import AsyncSheetsData
 
-async with AsyncSheetsData() as sd:
-    pins = await sd.read_datasheet("TPS54302", section="pinout")
+
+async def main():
+    async with AsyncSheetsData() as sd:
+        print(await sd.read_datasheet("TPS54302", section="pinout"))
+
+
+asyncio.run(main())
 ```
 
 ## What it costs

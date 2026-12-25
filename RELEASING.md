@@ -151,4 +151,5 @@ git tag python-vX.Y.Z origin/main
 git push origin python-vX.Y.Z
 ```
 
-`python.yml` tests it, checks the tag against both files and publishes.
+`python.yml` tests it, checks that the tag is on `main` and names the version in both files,
+and publishes from the `pypi` environment, where a reviewer can be required.

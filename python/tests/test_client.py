@@ -4,8 +4,7 @@ import asyncio
 import inspect
 import json
 from collections.abc import Callable
-from pathlib import Path
-from typing import Any
+from typing import Any, Literal, get_args, get_origin, get_type_hints
 
 import httpx
 import pytest
@@ -101,23 +100,78 @@ def test_a_refusal_is_an_error_with_its_type() -> None:
     assert error.body == body
 
 
+def test_no_key_and_a_wrong_key_are_two_things() -> None:
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(401, json={"error": "invalid_token"})
+
+    with pytest.raises(SheetsDataError, match="needs an API key") as caught:
+        client(handler).compare_parts(["A", "B"])
+    assert caught.value.type == "account_required"
+    with pytest.raises(SheetsDataError, match="not valid") as caught:
+        client(handler, api_key="old").compare_parts(["A", "B"])
+    assert (caught.value.type, caught.value.status_code) == ("invalid_api_key", 401)
+
+
+HTML = "<h1>Bad gateway</h1>"
+
+
 @pytest.mark.parametrize(
-    ("response", "type_", "words"),
+    ("response", "type_", "retry_after", "words"),
     [
-        (httpx.Response(401, json={"error": "invalid_token"}), "invalid_api_key", "dashboard/keys"),
-        (httpx.Response(502, text="<h1>Bad gateway</h1>"), "unavailable", "HTTP 502"),
-        (httpx.Response(200, text=""), "unavailable", "without data"),
+        (httpx.Response(502, text=HTML), "unavailable", None, "HTTP 502"),
+        (httpx.Response(503, text="", headers={"retry-after": "7"}), "unavailable", 7, "HTTP 503"),
+        (httpx.Response(429, text="", headers={"retry-after": "9"}), "rate_limit", 9, "HTTP 429"),
+        (httpx.Response(429, json={"error": "Slow", "retry_after": 5}), "rate_limit", 5, "Slow"),
+        (httpx.Response(402, json={"error": "Cap", "error_type": "budget"}), "budget", None, "Cap"),
+        (httpx.Response(400, json={"error": {"message": "Bad"}}), "error", None, "Bad"),
+        (httpx.Response(200, text=""), "invalid_response", None, "does not understand"),
+        (httpx.Response(200, json=[1]), "invalid_response", None, "does not understand"),
+        (httpx.Response(200, json={"result": None}), "invalid_response", None, "not understand"),
         (
-            httpx.Response(400, json={"error": {"code": -32600, "message": "Bad request"}}),
-            "error",
-            "Bad request",
+            httpx.Response(200, json={"result": {"content": [{"type": "text", "text": "hi"}]}}),
+            "invalid_response",
+            None,
+            "not understand",
         ),
     ],
 )
-def test_an_answer_from_before_the_tool(response: httpx.Response, type_: str, words: str) -> None:
+def test_every_other_answer_is_one_kind_of_error(
+    response: httpx.Response, type_: str, retry_after: float | None, words: str
+) -> None:
     with pytest.raises(SheetsDataError, match=words) as caught:
         client(lambda _: response).search_parts("x")
-    assert caught.value.type == type_
+    assert (caught.value.type, caught.value.retry_after) == (type_, retry_after)
+
+
+def test_reads_the_stream_as_events() -> None:
+    """Text with line separators of its own, progress first, an answer on two lines."""
+    body = {"content": "a\u2028b\x85c", "error": None, "_meta": None}
+    result = {"content": [{"type": "image"}, {"type": "text", "text": json.dumps(body)}]}
+    answer = json.dumps({"result": result, "id": 1}, ensure_ascii=False, indent=1)
+    lines = "\n".join(f"data: {line}" for line in answer.split("\n"))
+    progress = 'data: {"method": "notifications/progress"}'
+    stream = f": hello\n\nevent: message\n{progress}\n\nevent: message\n{lines}\n\n"
+    response = httpx.Response(
+        200, content=stream.encode(), headers={"content-type": "text/event-stream"}
+    )
+    assert client(lambda _: response).search_parts("x") == body
+
+
+def test_follows_the_endpoint_when_it_moves() -> None:
+    sd = SheetsData()
+    sd._http._transport = httpx.MockTransport(
+        lambda request: (
+            said({"at": request.url.path})
+            if request.url.path == "/new"
+            else httpx.Response(307, headers={"location": "/new"})
+        )
+    )
+    assert sd.search_parts("x") == {"at": "/new"}
+
+
+def test_a_string_is_not_a_list_of_parts() -> None:
+    with pytest.raises(TypeError, match="TPS54302"):
+        client(lambda _: said({})).prefetch_datasheets("TPS54302")
 
 
 def test_no_connection() -> None:
@@ -130,6 +184,7 @@ def test_no_connection() -> None:
 
 
 EXTRACTING = {"status": "extracting", "message": "Reading it."}
+STAGES = ["resolving", "queued", "pending", "in_progress", "extracting"]
 
 
 def reading(times: int, waits: list[Any]) -> Handler:
@@ -147,6 +202,17 @@ def test_waits_for_a_datasheet_being_read(clock: list[float]) -> None:
     assert client(reading(3, waits)).read_datasheet("X", section="pinout") == {"content": "pins"}
     assert waits == [45, 45, 45, 45]
     assert clock[0] == 15  # answered at once each time: still 5 s apart
+
+
+def test_waits_through_every_stage(clock: list[float]) -> None:
+    left = [*STAGES]
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        return said({"status": left.pop(0)} if left else {"content": "pins"})
+
+    assert client(handler).read_datasheet("X") == {"content": "pins"}
+    # Elsewhere such a word is the answer.
+    assert client(lambda _: said({"status": "queued"})).call("x") == {"status": "queued"}
 
 
 def test_gives_up_when_told_to(clock: list[float]) -> None:
@@ -179,52 +245,7 @@ def test_a_query_searches_the_datasheet() -> None:
     ]
 
 
-def upload(calls: list[Any], *, stored: int = 200) -> Handler:
-    def handler(request: httpx.Request) -> httpx.Response:
-        if request.method == "PUT":
-            # The key is for SheetsData, not for the storage it points to.
-            calls.append(("PUT", request.content, "authorization" in request.headers))
-            return httpx.Response(stored)
-        tool, arguments = sent(request)
-        calls.append((tool, arguments))
-        if tool == "request_datasheet_upload":
-            return said(
-                {
-                    "upload_url": "https://files.example/x",
-                    "upload_headers": {"Content-Type": "application/pdf"},
-                    "upload_token": "t",
-                }
-            )
-        return said({"status": "queued"})
-
-    return handler
-
-
-SHA = "739b9d664d77db3ee3cab40737c6386fb7b6ef9e00b31a434fd7680e69482ba0"  # of b"hai"
-
-
-def test_uploads_a_pdf(tmp_path: Path) -> None:
-    pdf = tmp_path / "x.pdf"
-    pdf.write_bytes(b"hai")
-    calls: list[Any] = []
-    assert client(upload(calls), api_key="k").upload_datasheet("X", pdf) == {"status": "queued"}
-    asked = {"part_number": "X", "expected_sha256": SHA, "size_bytes": 3}
-    assert calls == [
-        ("request_datasheet_upload", asked),
-        ("PUT", b"hai", False),
-        ("confirm_datasheet_upload", {"upload_token": "t"}),
-    ]
-
-    calls.clear()
-    with pytest.raises(SheetsDataError):
-        client(upload(calls, stored=403)).upload_datasheet("X", pdf)
-    assert calls[-1][0] == "PUT"  # nothing to confirm
-
-
-def test_the_async_client_does_the_same(clock: list[float], tmp_path: Path) -> None:
-    pdf = tmp_path / "x.pdf"
-    pdf.write_bytes(b"hai")
-    calls: list[Any] = []
+def test_the_async_client_does_the_same(clock: list[float]) -> None:
     waits: list[Any] = []
 
     async def main() -> None:
@@ -232,9 +253,8 @@ def test_the_async_client_does_the_same(clock: list[float], tmp_path: Path) -> N
             return httpx.AsyncClient(transport=httpx.MockTransport(handler))
 
         async with AsyncSheetsData(http_client=over(reading(2, waits))) as sd:
-            assert await sd.read_datasheet("X") == {"content": "pins"}
-        async with AsyncSheetsData("k", http_client=over(upload(calls))) as sd:
-            assert await sd.upload_datasheet("X", pdf) == {"status": "queued"}
+            task = asyncio.create_task(sd.read_datasheet("X"))  # a coroutine, for the types too
+            assert await task == {"content": "pins"}
         async with AsyncSheetsData(
             http_client=over(lambda _: said({"error": "No"}, error=True))
         ) as sd:
@@ -243,17 +263,12 @@ def test_the_async_client_does_the_same(clock: list[float], tmp_path: Path) -> N
 
     asyncio.run(main())
     assert len(waits) == 3
-    assert [call[0] for call in calls] == [
-        "request_datasheet_upload",
-        "PUT",
-        "confirm_datasheet_upload",
-    ]
 
 
 #: What the client itself fills in, or offers under another name.
 FILLED_IN = {"read_datasheet": {"mode", "wait_seconds"}}
 OWN = {"read_datasheet": {"wait"}}
-WRAPPED = {"request_datasheet_upload", "confirm_datasheet_upload"}  # upload_datasheet
+BY_CALL = {"request_datasheet_upload", "confirm_datasheet_upload"}
 
 
 @pytest.mark.live
@@ -269,9 +284,18 @@ def test_the_methods_are_the_servers_tools() -> None:
     methods = {
         name: set(inspect.signature(method).parameters) - {"self"}
         for name, method in inspect.getmembers(SheetsData, inspect.isfunction)
-        if not name.startswith("_") and name not in {"call", "close", "upload_datasheet"}
+        if not name.startswith("_") and name not in {"call", "close"}
     }
-    assert methods.keys() | WRAPPED == tools.keys()
+    assert methods.keys() | BY_CALL == tools.keys()
     for name, parameters in methods.items():
         offered = set(tools[name]["properties"]) - FILLED_IN.get(name, set())
         assert parameters - OWN.get(name, set()) == offered, name
+        for parameter, type_ in get_type_hints(getattr(SheetsData, name)).items():
+            if choices := literals(type_):
+                assert choices == set(tools[name]["properties"][parameter]["enum"]), parameter
+
+
+def literals(type_: Any) -> set[Any]:
+    if get_origin(type_) is Literal:
+        return set(get_args(type_))
+    return {choice for part in get_args(type_) for choice in literals(part)}

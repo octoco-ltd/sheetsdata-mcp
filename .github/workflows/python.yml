@@ -30,7 +30,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install -e . "mypy>=1.18" "pytest>=8.4" "ruff>=0.14"
+      # Not editable: tests the package as it is built.
+      - run: pip install . "mypy>=1.18" "pytest>=8.4" "ruff>=0.14"
       - run: ruff check . && ruff format --check .
       - run: mypy
       - run: pytest
@@ -41,17 +42,22 @@ jobs:
     if: github.ref_type == 'tag'
     needs: test
     runs-on: ubuntu-latest
+    environment: pypi
     permissions:
       contents: read
       id-token: write
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
       - run: pip install build
-      - name: Check that the tag names the version
+      # A version on PyPI can never be taken back.
+      - name: Check that the tag names the version, on main
         run: |
+          git merge-base --is-ancestor HEAD origin/main
           version="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/sheetsdata/__init__.py)"
           test "python-v${version}" = "${GITHUB_REF_NAME}"
           grep -qx "## ${version}" CHANGELOG.md

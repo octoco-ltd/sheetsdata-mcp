@@ -6,13 +6,11 @@ Each call is one POST to the hosted MCP endpoint, which keeps no session.
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import json
 import os
 import time
 from abc import ABC, abstractmethod
-from collections.abc import Awaitable, Mapping, Sequence
-from pathlib import Path
+from collections.abc import Coroutine, Iterable, Iterator, Mapping
 from types import TracebackType
 from typing import Any, Generic, Literal, TypeAlias, TypeVar
 
@@ -24,12 +22,22 @@ BASE_URL = "https://mcp.sheetsdata.com/mcp"
 _MAX_WAIT = 45
 #: A new datasheet takes about 2.5 minutes, 12 at worst.
 _DEFAULT_WAIT = 900.0
+#: For the client made here; one that is passed in keeps its own.
+_OPTIONS: dict[str, Any] = {
+    "timeout": httpx.Timeout(_MAX_WAIT + 120.0, connect=15.0),
+    "follow_redirects": True,
+}
+#: What a datasheet's status may be before it can be read.
+_NOT_READY = frozenset({"extracting", "queued", "pending", "resolving", "in_progress"})
+#: The type of a refusal that names none.
+_TYPES = {402: "payment_required", 403: "forbidden", 404: "not_found", 429: "rate_limit"}
 
 Json: TypeAlias = dict[str, Any]
-#: What a call returns: the answer, or an awaitable of it.
+#: What a call returns: the answer, or a coroutine of it.
 R = TypeVar("R")
 
 Distributor: TypeAlias = Literal["jlcpcb", "digikey", "mouser"]
+Distributors: TypeAlias = Literal["all", "jlcpcb", "digikey", "mouser"]
 
 
 class SheetsDataError(Exception):
@@ -37,22 +45,24 @@ class SheetsDataError(Exception):
 
     ``type`` is a stable name (``not_found``, ``validation_error``,
     ``rate_limit``, ``account_required`` ...), ``status_code`` its HTTP
-    equivalent (0 when nothing answered) and ``body`` the whole answer.
+    equivalent (0 when nothing answered), ``retry_after`` the seconds to wait
+    before trying again, when the server says, and ``body`` the whole answer.
     """
 
     def __init__(
-        self, message: str, *, type: str = "error", status_code: int = 0, body: Json | None = None
+        self,
+        message: str,
+        *,
+        type: str = "error",
+        status_code: int = 0,
+        retry_after: float | None = None,
+        body: Json | None = None,
     ) -> None:
         super().__init__(message)
         self.type = type
         self.status_code = status_code
+        self.retry_after = retry_after
         self.body: Json = body or {}
-
-    @property
-    def retry_after(self) -> float | None:
-        """Seconds to wait before trying again, when the server says."""
-        value = self.body.get("retry_after")
-        return float(value) if isinstance(value, int | float) else None
 
 
 class NotReadyError(SheetsDataError):
@@ -81,67 +91,116 @@ def _request(tool: str, arguments: Mapping[str, Any]) -> Json:
     }
 
 
-def _answer(response: httpx.Response) -> Json:
-    """The tool's answer. Raises for a refusal, wherever it is said."""
-    text = response.text
+def _messages(response: httpx.Response) -> Iterator[Any]:
+    """The JSON messages of an answer: the body, or a stream's events."""
+    text = response.content.decode("utf-8", "replace")
     if response.headers.get("content-type", "").startswith("text/event-stream"):
-        text = next((line[5:] for line in text.splitlines() if line.startswith("data:")), "")
+        # Not splitlines(): a datasheet's text may hold other line separators.
+        lines = text.replace("\r\n", "\n").replace("\r", "\n")
+        events = [
+            "\n".join(
+                line[5:].removeprefix(" ") for line in event.split("\n") if line[:5] == "data:"
+            )
+            for event in lines.split("\n\n")
+        ]
+    else:
+        events = [text]
+    for event in events:
+        try:
+            yield json.loads(event)
+        except ValueError:
+            continue
+
+
+def _dict(value: Any) -> Json:
+    return value if isinstance(value, dict) else {}
+
+
+def _seconds(value: Any) -> float | None:
     try:
-        message = json.loads(text)
-    except ValueError:
-        message = None
-    if not isinstance(message, dict):
-        raise SheetsDataError(
-            f"SheetsData answered HTTP {response.status_code} without data. Try again later.",
-            type="unavailable",
-            status_code=response.status_code,
-        )
-    if response.status_code == 401:
-        raise SheetsDataError(
-            "This API key is not valid. Create one at https://sheetsdata.com/dashboard/keys.",
-            type="invalid_api_key",
-            status_code=401,
-            body=message,
-        )
-    if "result" not in message:  # refused before it reached a tool
-        error = message.get("error")
-        said = error.get("message") if isinstance(error, dict) else error
-        raise SheetsDataError(str(said or message), status_code=response.status_code, body=message)
-    result = message["result"]
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _refusal(response: httpx.Response, body: Json, status: int = 0) -> SheetsDataError:
+    status = status or response.status_code
+    error = body.get("error")
+    said = _dict(error).get("message") or error or body.get("message")
+    type_ = body.get("error_type") or _TYPES.get(status) or "error"
+    if status == 401:
+        if "authorization" in response.request.headers:
+            type_ = "invalid_api_key"
+            said = "This API key is not valid. Create one at https://sheetsdata.com/dashboard/keys."
+        else:
+            type_ = "account_required"
+            said = (
+                "This needs an API key, which is free: https://sheetsdata.com/dashboard/keys. "
+                "Set it as SHEETSDATA_API_KEY."
+            )
+    elif status >= 500 and not said:
+        type_ = "unavailable"
+        said = f"SheetsData is not available (HTTP {status}). Try again later."
+    retry = _seconds(body.get("retry_after"))
+    return SheetsDataError(
+        str(said or f"SheetsData refused the call (HTTP {status})."),
+        type=str(type_),
+        status_code=status,
+        retry_after=_seconds(response.headers.get("retry-after")) if retry is None else retry,
+        body=body,
+    )
+
+
+def _answer(response: httpx.Response, not_ready: frozenset[str]) -> Json:
+    """The tool's answer. Raises for a refusal, wherever it is said."""
+    messages = [message for message in _messages(response) if isinstance(message, dict)]
+    # A stream may send progress first.
+    message = next((m for m in messages if "result" in m or "error" in m), None)
+    if message is None or "result" not in message:
+        if message is None and response.is_success:
+            raise _unexpected(response)
+        raise _refusal(response, message or {})
+
+    result = _dict(message["result"])
     body = result.get("structuredContent")
-    if body is None:
-        body = json.loads(result["content"][0]["text"])
-    if result.get("isError") or "error" in body:
-        raise SheetsDataError(
-            str(body.get("error") or body.get("message") or "The call failed."),
-            type=str(body.get("error_type") or "error"),
-            status_code=int(body.get("_meta", {}).get("status_code") or 0),
-            body=body,
-        )
-    if body.get("status") == "extracting":
+    if not isinstance(body, dict):
+        texts = (_dict(item).get("text") for item in result.get("content") or ())
+        try:
+            body = json.loads(next(text for text in texts if isinstance(text, str)))
+        except (StopIteration, ValueError):
+            body = None
+    if not isinstance(body, dict):
+        raise _unexpected(response)
+    if result.get("isError") or body.get("error"):
+        status = _dict(body.get("_meta")).get("status_code")
+        raise _refusal(response, body, status if isinstance(status, int) else 0)
+    if body.get("status") in not_ready:
         raise NotReadyError(
             str(body.get("message") or "The datasheet is still being read."),
             type="extracting",
             status_code=202,
+            retry_after=_seconds(body.get("retry_after")),
             body=body,
         )
-    return dict(body)
+    return body
 
 
-def _timeout(arguments: Mapping[str, Any]) -> float:
-    return 120.0 + float(arguments.get("wait_seconds") or 0)
+def _unexpected(response: httpx.Response) -> SheetsDataError:
+    return SheetsDataError(
+        "SheetsData sent an answer this package does not understand.",
+        type="invalid_response",
+        status_code=response.status_code,
+    )
 
 
 def _unreachable(error: httpx.HTTPError) -> SheetsDataError:
     return SheetsDataError(f"Could not reach SheetsData: {error!r}", type="unreachable")
 
 
-def _pdf(path: str | os.PathLike[str]) -> tuple[bytes, Json]:
-    content = Path(path).read_bytes()
-    return content, {
-        "expected_sha256": hashlib.sha256(content).hexdigest(),
-        "size_bytes": len(content),
-    }
+def _many(values: Iterable[Any] | None) -> list[Any] | None:
+    if isinstance(values, str):  # a string is many letters
+        raise TypeError(f"Expected a list, not the string {values!r}")
+    return None if values is None else list(values)
 
 
 class _Tools(ABC, Generic[R]):
@@ -161,7 +220,7 @@ class _Tools(ABC, Generic[R]):
         query: str,
         *,
         limit: int | None = None,
-        providers: Distributor | None = None,
+        providers: Distributors | None = None,
         verbose: bool | None = None,
     ) -> R:
         """Look up a part number, LCSC number or keyword at JLCPCB, Mouser and DigiKey."""
@@ -173,7 +232,7 @@ class _Tools(ABC, Generic[R]):
         self,
         query: str | None = None,
         *,
-        constraints: Sequence[str | Mapping[str, str]] | None = None,
+        constraints: Iterable[str | Mapping[str, str]] | None = None,
         package: str | None = None,
         in_stock: bool | None = None,
         distributor: Distributor | None = None,
@@ -184,7 +243,7 @@ class _Tools(ABC, Generic[R]):
         return self.call(
             "find_parts",
             query=query,
-            constraints=None if constraints is None else list(constraints),
+            constraints=_many(constraints),
             package=package,
             in_stock=in_stock,
             distributor=distributor,
@@ -196,7 +255,7 @@ class _Tools(ABC, Generic[R]):
         self,
         part_number: str,
         *,
-        provider: Distributor | None = None,
+        provider: Distributors | None = None,
         prefetch_datasheet: bool | None = None,
         compact: bool | None = None,
         verbose: bool | None = None,
@@ -215,7 +274,7 @@ class _Tools(ABC, Generic[R]):
         self,
         part_number: str,
         *,
-        constraints: Sequence[str] | None = None,
+        constraints: Iterable[str] | None = None,
         limit: int | None = None,
         compact: bool | None = None,
         include_original_summary: bool | None = None,
@@ -224,7 +283,7 @@ class _Tools(ABC, Generic[R]):
         return self.call(
             "find_alternative",
             part_number=part_number,
-            constraints=None if constraints is None else list(constraints),
+            constraints=_many(constraints),
             limit=limit,
             compact=compact,
             include_original_summary=include_original_summary,
@@ -232,7 +291,7 @@ class _Tools(ABC, Generic[R]):
 
     def check_bom(
         self,
-        lines: Sequence[Mapping[str, Any]] | None = None,
+        lines: Iterable[Mapping[str, Any]] | None = None,
         *,
         text: str | None = None,
         boards: int | None = None,
@@ -245,7 +304,7 @@ class _Tools(ABC, Generic[R]):
         """
         return self.call(
             "check_bom",
-            lines=None if lines is None else [dict(line) for line in lines],
+            lines=_many(lines),
             text=text,
             boards=boards,
             verbose=verbose,
@@ -298,23 +357,23 @@ class _Tools(ABC, Generic[R]):
             "analyze_image", part_number=part_number, image_key=image_key, question=question
         )
 
-    def prefetch_datasheets(self, part_numbers: Sequence[str]) -> R:
+    def prefetch_datasheets(self, part_numbers: Iterable[str]) -> R:
         """Start reading up to 20 datasheets, and return at once."""
-        return self.call("prefetch_datasheets", part_numbers=list(part_numbers))
+        return self.call("prefetch_datasheets", part_numbers=_many(part_numbers))
 
     def check_extraction_status(
-        self, part_numbers: Sequence[str], *, wait_seconds: int | None = None
+        self, part_numbers: Iterable[str], *, wait_seconds: int | None = None
     ) -> R:
         """How far the reading of up to 20 datasheets is."""
         return self.call(
-            "check_extraction_status", part_numbers=list(part_numbers), wait_seconds=wait_seconds
+            "check_extraction_status", part_numbers=_many(part_numbers), wait_seconds=wait_seconds
         )
 
     # --- decide -----------------------------------------------------------
 
     def compare_parts(
         self,
-        part_numbers: Sequence[str],
+        part_numbers: Iterable[str],
         *,
         compact: bool | None = None,
         include_summaries: bool | None = None,
@@ -322,7 +381,7 @@ class _Tools(ABC, Generic[R]):
         """Two to five parts side by side."""
         return self.call(
             "compare_parts",
-            part_numbers=list(part_numbers),
+            part_numbers=_many(part_numbers),
             compact=compact,
             include_summaries=include_summaries,
         )
@@ -356,20 +415,13 @@ class _Tools(ABC, Generic[R]):
             derating_pct=derating_pct,
         )
 
-    # --- your own PDF -----------------------------------------------------
-
-    @abstractmethod
-    def upload_datasheet(
-        self, part_number: str, path: str | os.PathLike[str], *, manufacturer: str | None = None
-    ) -> R:
-        """Add a PDF of your own for a part. It is private to your organisation."""
-
 
 class SheetsData(_Tools[Json]):
     """The blocking client.
 
     ``api_key`` defaults to the environment's ``SHEETSDATA_API_KEY``. Without
-    one, a few calls a day work, for datasheets already read.
+    one you can find parts and read datasheets already read, a few calls a day.
+    ``http_client`` is for a proxy, a timeout or certificates of your own.
     """
 
     def __init__(
@@ -381,19 +433,19 @@ class SheetsData(_Tools[Json]):
     ) -> None:
         self._url = base_url
         self._headers = _headers(api_key)
-        self._http = http_client or httpx.Client()
+        self._http = http_client or httpx.Client(**_OPTIONS)
 
     def call(self, tool: str, /, **arguments: Any) -> Json:
+        return self._send(tool, arguments, frozenset({"extracting"}))
+
+    def _send(self, tool: str, arguments: Json, not_ready: frozenset[str]) -> Json:
         try:
             response = self._http.post(
-                self._url,
-                json=_request(tool, arguments),
-                headers=self._headers,
-                timeout=_timeout(arguments),
+                self._url, json=_request(tool, arguments), headers=self._headers
             )
         except httpx.HTTPError as error:
             raise _unreachable(error) from error
-        return _answer(response)
+        return _answer(response, not_ready)
 
     def _call_waiting(self, wait: float, tool: str, arguments: Json) -> Json:
         end = time.monotonic() + wait
@@ -401,30 +453,13 @@ class SheetsData(_Tools[Json]):
             left = max(0.0, end - time.monotonic())
             asked = time.monotonic()
             try:
-                return self.call(tool, **arguments, wait_seconds=min(_MAX_WAIT, int(left)))
+                asking = {**arguments, "wait_seconds": min(_MAX_WAIT, int(left))}
+                return self._send(tool, asking, _NOT_READY)
             except NotReadyError:
                 if left < 1:
                     raise
             # The server may answer sooner than asked: not more than one call in 5 s.
             time.sleep(max(0.0, min(5.0, left) - (time.monotonic() - asked)))
-
-    def upload_datasheet(
-        self, part_number: str, path: str | os.PathLike[str], *, manufacturer: str | None = None
-    ) -> Json:
-        content, facts = _pdf(path)
-        ticket = self.call(
-            "request_datasheet_upload",
-            part_number=part_number,
-            manufacturer=manufacturer,
-            **facts,
-        )
-        try:
-            self._http.put(
-                ticket["upload_url"], content=content, headers=ticket["upload_headers"], timeout=600
-            ).raise_for_status()
-        except httpx.HTTPError as error:
-            raise _unreachable(error) from error
-        return self.call("confirm_datasheet_upload", upload_token=ticket["upload_token"])
 
     def close(self) -> None:
         self._http.close()
@@ -441,7 +476,7 @@ class SheetsData(_Tools[Json]):
         self.close()
 
 
-class AsyncSheetsData(_Tools[Awaitable[Json]]):
+class AsyncSheetsData(_Tools[Coroutine[Any, Any, Json]]):
     """:class:`SheetsData` for ``asyncio``: the same methods, awaited."""
 
     def __init__(
@@ -453,19 +488,19 @@ class AsyncSheetsData(_Tools[Awaitable[Json]]):
     ) -> None:
         self._url = base_url
         self._headers = _headers(api_key)
-        self._http = http_client or httpx.AsyncClient()
+        self._http = http_client or httpx.AsyncClient(**_OPTIONS)
 
     async def call(self, tool: str, /, **arguments: Any) -> Json:
+        return await self._send(tool, arguments, frozenset({"extracting"}))
+
+    async def _send(self, tool: str, arguments: Json, not_ready: frozenset[str]) -> Json:
         try:
             response = await self._http.post(
-                self._url,
-                json=_request(tool, arguments),
-                headers=self._headers,
-                timeout=_timeout(arguments),
+                self._url, json=_request(tool, arguments), headers=self._headers
             )
         except httpx.HTTPError as error:
             raise _unreachable(error) from error
-        return _answer(response)
+        return _answer(response, not_ready)
 
     async def _call_waiting(self, wait: float, tool: str, arguments: Json) -> Json:
         end = time.monotonic() + wait
@@ -473,30 +508,12 @@ class AsyncSheetsData(_Tools[Awaitable[Json]]):
             left = max(0.0, end - time.monotonic())
             asked = time.monotonic()
             try:
-                return await self.call(tool, **arguments, wait_seconds=min(_MAX_WAIT, int(left)))
+                asking = {**arguments, "wait_seconds": min(_MAX_WAIT, int(left))}
+                return await self._send(tool, asking, _NOT_READY)
             except NotReadyError:
                 if left < 1:
                     raise
             await asyncio.sleep(max(0.0, min(5.0, left) - (time.monotonic() - asked)))
-
-    async def upload_datasheet(
-        self, part_number: str, path: str | os.PathLike[str], *, manufacturer: str | None = None
-    ) -> Json:
-        content, facts = await asyncio.to_thread(_pdf, path)
-        ticket = await self.call(
-            "request_datasheet_upload",
-            part_number=part_number,
-            manufacturer=manufacturer,
-            **facts,
-        )
-        try:
-            stored = await self._http.put(
-                ticket["upload_url"], content=content, headers=ticket["upload_headers"], timeout=600
-            )
-            stored.raise_for_status()
-        except httpx.HTTPError as error:
-            raise _unreachable(error) from error
-        return await self.call("confirm_datasheet_upload", upload_token=ticket["upload_token"])
 
     async def aclose(self) -> None:
         await self._http.aclose()
