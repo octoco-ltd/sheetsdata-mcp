@@ -190,7 +190,7 @@ def test_a_string_is_not_a_list_of_parts() -> None:
     with pytest.raises(TypeError, match="TPS54302"):
         sd.prefetch_datasheets("TPS54302")
     with pytest.raises(TypeError, match="mpn"):
-        sd.check_bom({"mpn": "TPS54302"})  # type: ignore[arg-type]
+        sd.check_bom({"mpn": "TPS54302"})  # type: ignore[dict-item]
 
 
 def test_no_connection() -> None:

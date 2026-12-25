@@ -171,11 +171,12 @@ def _answer(response: httpx.Response, not_ready: frozenset[str]) -> Json:
     if message is None or "result" not in message:
         if message is None and response.is_success:
             raise _unexpected(response)
-        body = message or {}
-        raise _refusal(response, body, _RPC.get(_dict(body.get("error")).get("code"), 0))
+        refused = message or {}
+        code: Any = _dict(refused.get("error")).get("code")
+        raise _refusal(response, refused, _RPC.get(code, 0))
 
     result = _dict(message["result"])
-    body = result.get("structuredContent")
+    body: Any = result.get("structuredContent")
     if not isinstance(body, dict):
         texts = [_dict(item).get("text") for item in result.get("content") or ()]
         text = next((text for text in texts if isinstance(text, str)), "")
