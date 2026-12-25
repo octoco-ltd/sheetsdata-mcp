@@ -131,3 +131,24 @@ The release page should list `sheetsdata-X.Y.Z.mcpb` and
 - **mcp-publisher**: set `MCP_PUBLISHER_VERSION` in `release.yml` and
   `MCP_PUBLISHER_SHA256` to the `mcp-publisher_linux_amd64.tar.gz` line
   of that release's `registry_<version>_checksums.txt`.
+
+## The Python client
+
+`python/` holds the [`sheetsdata`](https://pypi.org/project/sheetsdata/) package. It has
+its own version, because it changes only when the tools or their arguments do.
+
+One-time setup, by the owner of the PyPI account: at
+[pypi.org/manage/account/publishing](https://pypi.org/manage/account/publishing/) add a
+pending publisher for GitHub with project `sheetsdata`, owner `octoco-ltd`, repository
+`sheetsdata-mcp`, workflow `python.yml` and no environment.
+
+To release: set `__version__` in `python/src/sheetsdata/__init__.py`, add a `## X.Y.Z`
+section to `python/CHANGELOG.md`, merge, then:
+
+```bash
+git fetch origin main
+git tag python-vX.Y.Z origin/main
+git push origin python-vX.Y.Z
+```
+
+`python.yml` tests it, checks the tag against both files and publishes.
