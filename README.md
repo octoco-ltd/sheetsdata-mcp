@@ -116,8 +116,8 @@ Built-in prompts that walk the agent through common hardware tasks:
 
 You pay for the distinct datasheets your agent reads in a month. Finding parts and checking a BOM are free.
 
-- **Free**: 100 datasheets a month, no card. It stops, with an upgrade link, past them.
-- **Pro**: $20 a month for 1,000 datasheets, then 8¢ each up to a spend cap you set.
+- **Free**: for personal use, 25 datasheets and 100 answers a month, no card. Your first 14 days are open to work too, with 100 datasheets and no limit on answers.
+- **Pro**: for work, $20 a month for 1,000 datasheets with no limit on answers, then 8¢ each up to a spend cap you set.
 - **Team**: $25 a seat a month (at least 3), 1,000 datasheets a seat, pooled, then 8¢ each.
 - **API**: $499 a month for 20,000 datasheets, then 6¢ each. For showing answers in your own product (never the PDFs).
 
