@@ -14,7 +14,9 @@ Sign-in:     MCP OAuth (browser), or an API key as "Authorization: Bearer <key>"
 Try first:   up to 10 calls a day in Claude Code, no account needed
 ```
 
-This repository holds the install configs, the [`@sheetsdata/mcp`](https://www.npmjs.com/package/@sheetsdata/mcp) stdio proxy for clients that only start local servers, the Claude Desktop bundle, the [Claude Code plugin](plugins/sheetsdata) and the Gemini CLI extension. The server itself is a hosted service.
+Writing Python? [`pip install sheetsdata`](python) calls the same tools from a script.
+
+This repository holds the install configs, the [Python client](python), the [`@sheetsdata/mcp`](https://www.npmjs.com/package/@sheetsdata/mcp) stdio proxy for clients that only start local servers, the Claude Desktop bundle, the [Claude Code plugin](plugins/sheetsdata) and the Gemini CLI extension. The server itself is a hosted service.
 
 <p align="center">
   <a href="https://sheetsdata.com/signup">Create a free account</a> &nbsp;·&nbsp;

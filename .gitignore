@@ -7,3 +7,10 @@ node_modules/
 # Bundle build output
 dist/
 *.mcpb
+
+# Python client
+__pycache__/
+*.egg-info/
+.venv/
+python/dist/
+python/uv.lock

@@ -1,0 +1,68 @@
+name: Python client
+
+# Tests python/ on every change to it, and publishes it to PyPI from a
+# `python-vX.Y.Z` tag (RELEASING.md). PyPI is reached with GitHub OIDC, no
+# stored secret: a trusted publisher on pypi.org names this workflow file.
+
+on:
+  pull_request:
+    paths: ["python/**", ".github/workflows/python.yml"]
+  push:
+    branches: [main]
+    paths: ["python/**", ".github/workflows/python.yml"]
+    tags: ["python-v*"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: python
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      # Not editable: tests the package as it is built.
+      - run: pip install . "mypy>=1.18" "pytest>=8.4" "ruff>=0.14"
+      - run: ruff check . && ruff format --check .
+      - run: mypy
+      - run: pytest
+      # The methods against the tools the live server lists.
+      - run: pytest -m live
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: test
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: pip install build
+      # A version on PyPI can never be taken back.
+      - name: Check that the tag names the version, on main
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          version="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/sheetsdata/__init__.py)"
+          test "python-v${version}" = "${GITHUB_REF_NAME}"
+          grep -qx "## ${version}" CHANGELOG.md
+      - run: python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python/dist
+          skip-existing: true
