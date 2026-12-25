@@ -140,7 +140,7 @@ its own version, because it changes only when the tools or their arguments do.
 One-time setup, by the owner of the PyPI account: at
 [pypi.org/manage/account/publishing](https://pypi.org/manage/account/publishing/) add a
 pending publisher for GitHub with project `sheetsdata`, owner `octoco-ltd`, repository
-`sheetsdata-mcp`, workflow `python.yml` and no environment.
+`sheetsdata-mcp`, workflow `python.yml` and environment `pypi` (empty works too).
 
 To release: set `__version__` in `python/src/sheetsdata/__init__.py`, add a `## X.Y.Z`
 section to `python/CHANGELOG.md`, merge, then:

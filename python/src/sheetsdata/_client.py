@@ -29,8 +29,16 @@ _OPTIONS: dict[str, Any] = {
 }
 #: What a datasheet's status may be before it can be read.
 _NOT_READY = frozenset({"extracting", "queued", "pending", "resolving", "in_progress"})
+#: JSON-RPC's codes for a call that reached no tool, as HTTP has them.
+_RPC = {-32700: 400, -32600: 400, -32602: 400, -32601: 404}
 #: The type of a refusal that names none.
-_TYPES = {402: "payment_required", 403: "forbidden", 404: "not_found", 429: "rate_limit"}
+_TYPES = {
+    400: "validation_error",
+    402: "payment_required",
+    403: "forbidden",
+    404: "not_found",
+    429: "rate_limit",
+}
 
 Json: TypeAlias = dict[str, Any]
 #: What a call returns: the answer, or a coroutine of it.
@@ -66,7 +74,10 @@ class SheetsDataError(Exception):
 
 
 class NotReadyError(SheetsDataError):
-    """The datasheet is still being read. Ask again later: it goes on meanwhile."""
+    """The datasheet is still being read. Ask again later: it goes on meanwhile.
+
+    ``body["status"]`` says how far it is.
+    """
 
 
 def _headers(api_key: str | None) -> dict[str, str]:
@@ -118,9 +129,10 @@ def _dict(value: Any) -> Json:
 
 def _seconds(value: Any) -> float | None:
     try:
-        return float(value)
+        seconds = float(value)
     except (TypeError, ValueError):
         return None
+    return seconds if 0 <= seconds < float("inf") else None
 
 
 def _refusal(response: httpx.Response, body: Json, status: int = 0) -> SheetsDataError:
@@ -159,25 +171,27 @@ def _answer(response: httpx.Response, not_ready: frozenset[str]) -> Json:
     if message is None or "result" not in message:
         if message is None and response.is_success:
             raise _unexpected(response)
-        raise _refusal(response, message or {})
+        body = message or {}
+        raise _refusal(response, body, _RPC.get(_dict(body.get("error")).get("code"), 0))
 
     result = _dict(message["result"])
     body = result.get("structuredContent")
     if not isinstance(body, dict):
-        texts = (_dict(item).get("text") for item in result.get("content") or ())
+        texts = [_dict(item).get("text") for item in result.get("content") or ()]
+        text = next((text for text in texts if isinstance(text, str)), "")
         try:
-            body = json.loads(next(text for text in texts if isinstance(text, str)))
-        except (StopIteration, ValueError):
-            body = None
+            body = json.loads(text)
+        except ValueError:
+            body = {"error": text} if text and result.get("isError") else None
     if not isinstance(body, dict):
         raise _unexpected(response)
-    if result.get("isError") or body.get("error"):
+    if result.get("isError") or (body.get("error") and body.get("error_type")):
         status = _dict(body.get("_meta")).get("status_code")
         raise _refusal(response, body, status if isinstance(status, int) else 0)
     if body.get("status") in not_ready:
         raise NotReadyError(
             str(body.get("message") or "The datasheet is still being read."),
-            type="extracting",
+            type="not_ready",
             status_code=202,
             retry_after=_seconds(body.get("retry_after")),
             body=body,
@@ -198,8 +212,8 @@ def _unreachable(error: httpx.HTTPError) -> SheetsDataError:
 
 
 def _many(values: Iterable[Any] | None) -> list[Any] | None:
-    if isinstance(values, str):  # a string is many letters
-        raise TypeError(f"Expected a list, not the string {values!r}")
+    if isinstance(values, str | bytes | Mapping):  # would be sent as its letters or keys
+        raise TypeError(f"Expected a list, not {values!r}")
     return None if values is None else list(values)
 
 
@@ -453,7 +467,7 @@ class SheetsData(_Tools[Json]):
             left = max(0.0, end - time.monotonic())
             asked = time.monotonic()
             try:
-                asking = {**arguments, "wait_seconds": min(_MAX_WAIT, int(left))}
+                asking = {**arguments, "wait_seconds": int(min(_MAX_WAIT, left))}
                 return self._send(tool, asking, _NOT_READY)
             except NotReadyError:
                 if left < 1:
@@ -508,7 +522,7 @@ class AsyncSheetsData(_Tools[Coroutine[Any, Any, Json]]):
             left = max(0.0, end - time.monotonic())
             asked = time.monotonic()
             try:
-                asking = {**arguments, "wait_seconds": min(_MAX_WAIT, int(left))}
+                asking = {**arguments, "wait_seconds": int(min(_MAX_WAIT, left))}
                 return await self._send(tool, asking, _NOT_READY)
             except NotReadyError:
                 if left < 1:

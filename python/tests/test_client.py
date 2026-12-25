@@ -123,7 +123,23 @@ HTML = "<h1>Bad gateway</h1>"
         (httpx.Response(429, text="", headers={"retry-after": "9"}), "rate_limit", 9, "HTTP 429"),
         (httpx.Response(429, json={"error": "Slow", "retry_after": 5}), "rate_limit", 5, "Slow"),
         (httpx.Response(402, json={"error": "Cap", "error_type": "budget"}), "budget", None, "Cap"),
-        (httpx.Response(400, json={"error": {"message": "Bad"}}), "error", None, "Bad"),
+        (httpx.Response(400, json={"error": {"message": "Bad"}}), "validation_error", None, "Bad"),
+        (
+            httpx.Response(200, json={"error": {"code": -32601, "message": "What?"}}),
+            "not_found",
+            None,
+            "What",
+        ),
+        (
+            httpx.Response(
+                200,
+                json={"result": {"isError": True, "content": [{"type": "text", "text": "Boom"}]}},
+            ),
+            "error",
+            None,
+            "Boom",
+        ),
+        (httpx.Response(503, headers={"retry-after": "nan"}), "unavailable", None, "HTTP 503"),
         (httpx.Response(200, text=""), "invalid_response", None, "does not understand"),
         (httpx.Response(200, json=[1]), "invalid_response", None, "does not understand"),
         (httpx.Response(200, json={"result": None}), "invalid_response", None, "not understand"),
@@ -170,8 +186,11 @@ def test_follows_the_endpoint_when_it_moves() -> None:
 
 
 def test_a_string_is_not_a_list_of_parts() -> None:
+    sd = client(lambda _: said({}))
     with pytest.raises(TypeError, match="TPS54302"):
-        client(lambda _: said({})).prefetch_datasheets("TPS54302")
+        sd.prefetch_datasheets("TPS54302")
+    with pytest.raises(TypeError, match="mpn"):
+        sd.check_bom({"mpn": "TPS54302"})  # type: ignore[arg-type]
 
 
 def test_no_connection() -> None:
@@ -224,9 +243,14 @@ def test_gives_up_when_told_to(clock: list[float]) -> None:
     assert caught.value.body == EXTRACTING
 
     waits.clear()
-    with pytest.raises(NotReadyError):
+    with pytest.raises(NotReadyError) as caught:
         client(reading(99, waits)).read_datasheet("X", wait=0)
     assert waits == [0]
+    assert caught.value.type == "not_ready"
+
+    waits.clear()
+    client(reading(2, waits)).read_datasheet("X", wait=float("inf"))
+    assert waits == [45, 45, 45]
 
 
 def test_a_query_searches_the_datasheet() -> None:
