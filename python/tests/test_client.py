@@ -100,6 +100,24 @@ def test_a_refusal_is_an_error_with_its_type() -> None:
     assert error.body == body
 
 
+def test_a_symbol_or_the_reason_there_is_none() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        _, arguments = sent(request)
+        assert (arguments["section"], arguments["format"]) == ("pinout", "kicad_sym")
+        if arguments["part_number"] == "TPS54302":
+            return said({"file_name": "TPS54302.kicad_sym", "content": "(kicad_symbol_lib)"})
+        refused = {"error": "No symbol: no pin table.", "error_type": "symbol_refused"}
+        return said({**refused, "hint": "Read section='pinout'."}, error=True)
+
+    sd = client(handler)
+    symbol = sd.read_datasheet("TPS54302", section="pinout", format="kicad_sym")
+    assert symbol["content"] == "(kicad_symbol_lib)"
+    with pytest.raises(SheetsDataError, match="no pin table") as refusal:
+        sd.read_datasheet("MBR120VLSFT1G", section="pinout", format="kicad_sym")
+    assert refusal.value.type == "symbol_refused"
+    assert refusal.value.body["hint"] == "Read section='pinout'."
+
+
 def test_no_key_and_a_wrong_key_are_two_things() -> None:
     def handler(_: httpx.Request) -> httpx.Response:
         return httpx.Response(401, json={"error": "invalid_token"})
