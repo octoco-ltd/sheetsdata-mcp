@@ -90,7 +90,7 @@ def test_a_refusal_is_an_error_with_its_type() -> None:
     body = {
         "error": "Too many calls",
         "error_type": "rate_limit",
-        "retry_after": 30,
+        "retry_after_seconds": 30,  # as services/usage_service.py on the server names it
         "_meta": {"status_code": 429},
     }
     with pytest.raises(SheetsDataError, match="Too many calls") as caught:
@@ -104,7 +104,7 @@ def test_no_key_and_a_wrong_key_are_two_things() -> None:
     def handler(_: httpx.Request) -> httpx.Response:
         return httpx.Response(401, json={"error": "invalid_token"})
 
-    with pytest.raises(SheetsDataError, match="needs an API key") as caught:
+    with pytest.raises(SheetsDataError, match=r"needs an API key, or .* used up") as caught:
         client(handler).compare_parts(["A", "B"])
     assert caught.value.type == "account_required"
     with pytest.raises(SheetsDataError, match="not valid") as caught:
@@ -202,7 +202,7 @@ def test_no_connection() -> None:
     assert caught.value.type == "unreachable"
 
 
-EXTRACTING = {"status": "extracting", "message": "Reading it."}
+EXTRACTING = {"status": "extracting", "message": "Reading it.", "retry_after": 60}
 STAGES = ["resolving", "queued", "pending", "in_progress", "extracting"]
 
 
@@ -241,6 +241,7 @@ def test_gives_up_when_told_to(clock: list[float]) -> None:
     assert waits == [12, 7, 2, 0]
     assert clock[0] == 12
     assert caught.value.body == EXTRACTING
+    assert caught.value.retry_after == 60
 
     waits.clear()
     with pytest.raises(NotReadyError) as caught:
