@@ -13,10 +13,10 @@ import { fileURLToPath } from "node:url";
 
 const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), "..", "scripts");
 
-test("each script, started with bad arguments, prints its usage and exits 2", () => {
-  for (const script of ["versions.mjs", "release-notes.mjs", "check-live.mjs"]) {
+for (const script of ["versions.mjs", "release-notes.mjs", "check-live.mjs"]) {
+  test(`${script}: started with bad arguments, main() prints its usage and exits 2`, () => {
     const { status, stderr } = spawnSync(process.execPath, [join(SCRIPTS, script), "bad", "args"], { encoding: "utf8" });
-    assert.equal(status, 2, `${script}: exit status ${status}; stderr:\n${stderr}`);
-    assert.match(stderr, /^usage: /m, `${script}: no usage line on stderr`);
-  }
-});
+    assert.equal(status, 2, `exit status ${status}; stderr:\n${stderr}`);
+    assert.match(stderr, /^usage: /m, "no usage line on stderr");
+  });
+}
