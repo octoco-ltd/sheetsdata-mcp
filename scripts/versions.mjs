@@ -22,9 +22,10 @@
  * other files had moved to 1.3.2, and the v1.3.2 bundle build failed.
  */
 
-import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isMainModule } from "../bin/cli.js";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -150,7 +151,7 @@ function usage() {
   return 2;
 }
 
-export function main(argv) {
+function main(argv) {
   const [command, ...args] = argv;
 
   if (command === "set" && args.length === 1) {
@@ -180,14 +181,6 @@ export function main(argv) {
   return usage();
 }
 
-function isMainModule() {
-  try {
-    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
-  } catch {
-    return false;
-  }
-}
-
-if (isMainModule()) {
+if (isMainModule(process.argv[1], import.meta.url)) {
   process.exitCode = main(process.argv.slice(2));
 }
