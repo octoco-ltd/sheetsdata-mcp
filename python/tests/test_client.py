@@ -104,7 +104,7 @@ def test_no_key_and_a_wrong_key_are_two_things() -> None:
     def handler(_: httpx.Request) -> httpx.Response:
         return httpx.Response(401, json={"error": "invalid_token"})
 
-    with pytest.raises(SheetsDataError, match="needs an API key, or .* used up") as caught:
+    with pytest.raises(SheetsDataError, match=r"needs an API key, or .* used up") as caught:
         client(handler).compare_parts(["A", "B"])
     assert caught.value.type == "account_required"
     with pytest.raises(SheetsDataError, match="not valid") as caught:
