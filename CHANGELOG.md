@@ -23,6 +23,8 @@ Each release's section becomes its GitHub Release notes (see
 
 ### Changed
 
+- **The Free plan is described as it now is:** for personal use, with 25
+  datasheets and 100 answers a month after 14 days that are open to work too.
 - **Claude starts from its connector directory.** SheetsData is listed
   in Claude's connector directory, so the README's one-click installs
   and its Claude section now lead with
