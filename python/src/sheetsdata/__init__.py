@@ -7,4 +7,4 @@
 from sheetsdata._client import AsyncSheetsData, NotReadyError, SheetsData, SheetsDataError
 
 __all__ = ["AsyncSheetsData", "NotReadyError", "SheetsData", "SheetsDataError"]
-__version__ = "0.1.0"
+__version__ = "0.1.1"

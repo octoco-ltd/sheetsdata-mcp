@@ -135,6 +135,12 @@ def _seconds(value: Any) -> float | None:
     return seconds if 0 <= seconds < float("inf") else None
 
 
+def _wait_said(body: Json) -> float | None:
+    """A limit says ``retry_after_seconds``, a datasheet being read ``retry_after``."""
+    seconds = _seconds(body.get("retry_after_seconds"))
+    return _seconds(body.get("retry_after")) if seconds is None else seconds
+
+
 def _refusal(response: httpx.Response, body: Json, status: int = 0) -> SheetsDataError:
     status = status or response.status_code
     error = body.get("error")
@@ -146,14 +152,16 @@ def _refusal(response: httpx.Response, body: Json, status: int = 0) -> SheetsDat
             said = "This API key is not valid. Create one at https://sheetsdata.com/dashboard/keys."
         else:
             type_ = "account_required"
+            # The server gives one answer for both.
             said = (
-                "This needs an API key, which is free: https://sheetsdata.com/dashboard/keys. "
+                "This needs an API key, or the few calls without one are used up for now. "
+                "A key is free: https://sheetsdata.com/dashboard/keys. "
                 "Set it as SHEETSDATA_API_KEY."
             )
     elif status >= 500 and not said:
         type_ = "unavailable"
         said = f"SheetsData is not available (HTTP {status}). Try again later."
-    retry = _seconds(body.get("retry_after"))
+    retry = _wait_said(body)
     return SheetsDataError(
         str(said or f"SheetsData refused the call (HTTP {status})."),
         type=str(type_),
@@ -194,7 +202,7 @@ def _answer(response: httpx.Response, not_ready: frozenset[str]) -> Json:
             str(body.get("message") or "The datasheet is still being read."),
             type="not_ready",
             status_code=202,
-            retry_after=_seconds(body.get("retry_after")),
+            retry_after=_wait_said(body),
             body=body,
         )
     return body
