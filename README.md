@@ -1,6 +1,8 @@
 # SheetsData MCP
 
 [![npm](https://img.shields.io/npm/v/@sheetsdata/mcp)](https://www.npmjs.com/package/@sheetsdata/mcp) [![MCP Badge](https://lobehub.com/badge/mcp/octoco-ltd-sheetsdata-mcp)](https://lobehub.com/mcp/octoco-ltd-sheetsdata-mcp) [![sheetsdata-mcp MCP server](https://glama.ai/mcp/servers/octoco-ltd/sheetsdata-mcp/badges/score.svg)](https://glama.ai/mcp/servers/octoco-ltd/sheetsdata-mcp) [![SheetsData MCP connector](https://glama.ai/mcp/connectors/io.github.octoco-ltd/sheetsdata-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.octoco-ltd/sheetsdata-mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-octoco-ltd-sheetsdata-mcp-95c0fd6e/badge.svg)](https://www.tensorblock.co/mcp/servers/github-octoco-ltd-sheetsdata-mcp-95c0fd6e)
+
 
 [![sheetsdata-mcp MCP server](https://glama.ai/mcp/servers/octoco-ltd/sheetsdata-mcp/badges/card.svg)](https://glama.ai/mcp/servers/octoco-ltd/sheetsdata-mcp)
 
