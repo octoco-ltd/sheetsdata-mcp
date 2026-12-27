@@ -12,6 +12,8 @@ Each release's section becomes its GitHub Release notes (see
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-27
+
 ### Added
 
 - **A skill in the Claude Code plugin.** `datasheet-lookup` tells Claude
