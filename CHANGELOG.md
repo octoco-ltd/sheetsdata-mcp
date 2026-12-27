@@ -23,6 +23,8 @@ Each release's section becomes its GitHub Release notes (see
 
 ### Changed
 
+- **SheetsData's new logo** as the icon of the MCP Registry entry, the Claude
+  Desktop bundle and the Claude Code plugin.
 - **The Free plan is described as it now is:** for personal use, with 25
   datasheets and 100 answers a month after 14 days that are open to work too.
 - **Claude starts from its connector directory.** SheetsData is listed
