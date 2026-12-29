@@ -4,9 +4,9 @@
 
 [![sheetsdata-mcp MCP server](https://glama.ai/mcp/servers/octoco-ltd/sheetsdata-mcp/badges/card.svg)](https://glama.ai/mcp/servers/octoco-ltd/sheetsdata-mcp)
 
-**Electronic component datasheets for AI agents** — pinouts, specs, package info and design checks from manufacturer PDFs.
+**Electronic component datasheets for AI agents.** Pinouts, specs, package info and design checks from manufacturer PDFs.
 
-[SheetsData](https://sheetsdata.com) is a hosted MCP server. Your agent finds parts across JLCPCB, Mouser and DigiKey, reads any section of a part's datasheet as text and tables, compares parts, checks a BOM, and checks your operating conditions against the datasheet's ratings. The agent never sees a PDF, and you don't have to find or paste one.
+[SheetsData](https://sheetsdata.com) is a hosted MCP server. Your agent finds parts at electronics distributors such as JLCPCB, Mouser and DigiKey, reads any section of a part's datasheet as text and tables, compares parts, checks a BOM, and checks your operating conditions against the datasheet's ratings. The agent never sees a PDF, and you don't have to find or paste one.
 
 ```
 Server URL:  https://mcp.sheetsdata.com/mcp   (Streamable HTTP)
@@ -32,7 +32,7 @@ claude mcp add --transport http sheetsdata https://mcp.sheetsdata.com/mcp
 claude "Using SheetsData, what's the absolute maximum VIN of the TPS54302?"
 ```
 
-Claude Code can make up to 10 calls a day without an account: finding parts, and reading datasheets we have already read. Sign in, free and with no card, for live stock and prices, comparisons, design checks, and any datasheet we haven't read yet.
+Without an account, Claude Code can make up to 10 calls a day, to find parts and read datasheets we have already read. Sign in free, with no card, for live stock and prices, comparisons, design checks and datasheets we haven't read yet.
 
 ## What it looks like
 
@@ -47,16 +47,16 @@ overall: WARNING
   unmatched: output_current
 ```
 
-A condition the tool can't find a limit for is listed as `unmatched` and keeps the verdict at WARNING: a clean PASS means every condition was checked against the datasheet.
+A condition the tool can't find a limit for is listed as `unmatched` and keeps the verdict at WARNING. A clean PASS means every condition was checked against the datasheet.
 
 "Buck converters that take 24 V in and give at least 2 A" (free):
 
 ```
 find_parts("buck converter", constraints=[vin_max >= 24 V, iout >= 2 A])
 
-AP63357DV-7       32 V  3.5 A  pass@digikey   stock: DigiKey 49,457   datasheet: ready
-LM2596S-5.0/NOPB  40 V  3 A    pass@digikey   stock: DigiKey 4,460    datasheet: ready
-LMR33630ADDAR     36 V  3 A    pass@digikey   stock: JLCPCB 17,768    datasheet: ready
+AP63357DV-7       32 V  3.5 A  pass   datasheet: ready
+LM2596S-5.0/NOPB  40 V  3 A    pass   datasheet: ready
+LMR33630ADDAR     36 V  3 A    pass   datasheet: ready
 ```
 
 ```
@@ -66,14 +66,14 @@ read_datasheet("TPS54302", section="pinout")
 
 ## Tools
 
-You pay for the datasheets your agent reads, not for calls. A datasheet counts once a month, the first time your agent reads from it; every further call on it that month is included. Finding parts is always free, and a call that fails counts nothing. Plans are on [sheetsdata.com/pricing](https://sheetsdata.com/pricing).
+You pay for datasheets, not for calls. A datasheet counts once a month. That happens the first time your agent reads from it, or the first time it asks us to read one we haven't read before. Part search and datasheet search are free. Plans are on [sheetsdata.com/pricing](https://sheetsdata.com/pricing).
 
 | Tool | Counts | What it does |
 |------|------:|--------------|
-| `search_parts` | Free | Find parts by part number or keyword across JLCPCB, Mouser and DigiKey, merged by MPN, with indicative price and stock from each and the datasheet status. |
+| `search_parts` | Free | Find parts by part number or keyword at electronics distributors such as JLCPCB, Mouser and DigiKey, merged by MPN, with indicative price, stock and the datasheet status. |
 | `find_parts` | Free | Find parts that meet numeric specs with units (e.g. Vin ≥ 24 V, Iout ≥ 2 A), package or stock; each constraint reports pass, fail or unknown with its source. |
 | `get_part_details` | Free | A part's key parameters, package, pricing, stock and datasheet status, by MPN or LCSC number. |
-| `check_bom` | Free | Check up to 50 BOM lines, pasted as text (KiCad, CSV, JLCPCB, a plain list) or as lines: lifecycle, stock against quantity, sourcing, and RoHS, REACH, MSL, ECCN and HTS per line; suggests in-stock JLCPCB parts for value-only passives. |
+| `check_bom` | Free | Check up to 50 BOM lines, pasted as text (KiCad, CSV, JLCPCB, a plain list) or as lines: lifecycle, stock against quantity, sourcing, and RoHS, REACH, MSL, ECCN and HTS per line; suggests in-stock parts for value-only passives. |
 | `prefetch_datasheets` | Free¹ | Start reading up to 20 datasheets at once, so a whole BOM is ready before you ask about it. |
 | `check_extraction_status` | Free | Report how far a datasheet that is still being read has got. |
 | `read_datasheet` | Its datasheets | Any section of a datasheet as text and tables (summary, pinout, electrical, absolute maximum ratings, package, or any heading), or a search within one datasheet. |
@@ -86,7 +86,7 @@ You pay for the datasheets your agent reads, not for calls. A datasheet counts o
 | `confirm_datasheet_upload` | Upload² | Verify the uploaded PDF (hash, valid PDF, MPN on page one) and read it into your organisation's private library. Not charged if the file fails the checks. |
 
 ¹ Free for datasheets already read; starting to read a new one counts that datasheet.
-² On Free an upload is one of the month's datasheets; Pro, Team and API include 25 uploads a month per seat, then 15¢ each.
+² On Free an upload is one of the month's datasheets. Pro includes 25 uploads a month, and Team 25 a month for each person, then 15¢ each. Enterprise uploads are agreed with you.
 
 Pass manufacturer part numbers (`TPS54302`, `STM32F446RCT6`) or LCSC numbers (`C2837938`), not values like `100nF` or reference designators like `R1`. A datasheet nobody has asked for yet is read on first request (poll `check_extraction_status`); after that it is cached for everyone.
 
@@ -116,12 +116,12 @@ Built-in prompts that walk the agent through common hardware tasks:
 
 ## Pricing
 
-You pay for the distinct datasheets your agent reads in a month. Finding parts and checking a BOM are free.
+A datasheet counts once a month. That happens the first time your agent reads from it, or the first time it asks us to read one we haven't read before. Part search, datasheet search and checking a BOM are free.
 
 - **Free**: for personal use, 25 datasheets and 100 answers a month, no card. Your first 14 days are open to work too, with 100 datasheets and no limit on answers.
 - **Pro**: for work, $20 a month for 1,000 datasheets with no limit on answers, then 8¢ each up to a spend cap you set.
-- **Team**: $25 a seat a month (at least 3), 1,000 datasheets a seat, pooled, then 8¢ each.
-- **API**: $499 a month for 20,000 datasheets, then 6¢ each. For showing answers in your own product (never the PDFs).
+- **Team**: $35 a person a month, for 3 to 10 people (from $105 a month). Each person adds 750 datasheets a month, shared by the whole team, then 8¢ each.
+- **Enterprise**: custom priced, for more than 10 people or for showing our answers in your own product (never the PDFs).
 
 Plans, limits and fees: [sheetsdata.com/pricing](https://sheetsdata.com/pricing).
 
@@ -136,7 +136,7 @@ Use whichever your client supports; both bill the same organisation.
 | Standards | OAuth 2.1 with PKCE, client ID metadata documents ([draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/)), dynamic client registration ([RFC 7591](https://datatracker.ietf.org/doc/html/rfc7591)), discovery ([RFC 8414](https://datatracker.ietf.org/doc/html/rfc8414), [RFC 9728](https://datatracker.ietf.org/doc/html/rfc9728)) | Bearer token ([RFC 6750](https://datatracker.ietf.org/doc/html/rfc6750)) |
 | Revoke | Per app, from [the dashboard](https://sheetsdata.com/dashboard/keys) | Delete the key |
 
-If a client asks how to register an OAuth client, either way works: SheetsData accepts a client ID metadata document (what Claude calls its published identity) and automatic (dynamic) registration.
+If a client asks how to register an OAuth client, either way works. SheetsData accepts a client ID metadata document (what Claude calls its published identity) and automatic (dynamic) registration.
 
 With the `@sheetsdata/mcp` proxy or the Claude Desktop bundle, a browser tab that opens even though you set an API key means the key was rejected, and the proxy fell back to OAuth. Check the key, or create a new one, at [sheetsdata.com/dashboard/keys](https://sheetsdata.com/dashboard/keys).
 
@@ -213,7 +213,7 @@ Docs: [Custom connectors using remote MCP](https://support.claude.com/en/article
 claude mcp add --transport http sheetsdata https://mcp.sheetsdata.com/mcp
 ```
 
-Start Claude Code, run `/mcp`, choose **sheetsdata → Authenticate** and sign in (or run `claude mcp login sheetsdata` from your shell). To try it first, skip the sign-in: up to 10 calls a day need no account. Add `--scope user` to have SheetsData in every project.
+Start Claude Code, run `/mcp`, choose **sheetsdata → Authenticate** and sign in (or run `claude mcp login sheetsdata` from your shell). To try it first, skip the sign-in. Up to 10 calls a day need no account. Add `--scope user` to have SheetsData in every project.
 
 Or install the SheetsData plugin, which adds the same server (for new versions run `claude plugin update sheetsdata@sheetsdata`, or turn on auto-update for the marketplace in `/plugin` → **Marketplaces**):
 
@@ -697,12 +697,12 @@ SheetsData is built and run by [Octoco](https://sheetsdata.com/go/octoco?to=home
 
 Data is extracted from publicly available manufacturer datasheets by automated tools, including AI. It may contain errors, omissions or inaccuracies.
 
-**SheetsData and Octoco Ltd provide this data on an "as is" basis and make no warranties, express or implied, regarding its accuracy, completeness or fitness for any particular purpose.** Always verify critical specifications against the official manufacturer datasheet before making design, purchasing or manufacturing decisions.
+**SheetsData and Octoco Ltd provide this data on an "as is" basis and make no warranties, express or implied, regarding its accuracy, completeness or fitness for any particular purpose.** Always verify critical specifications against the manufacturer datasheet before making design, purchasing or manufacturing decisions.
 
 By using this service, you acknowledge that:
 
 - Extracted data may differ from the original manufacturer datasheet
-- SheetsData is not a substitute for reviewing official documentation
+- SheetsData is not a substitute for reviewing the manufacturer's datasheet
 - Octoco Ltd is not liable for any damages, losses, or design failures arising from the use of this data
 - Features, APIs and pricing may change
 
